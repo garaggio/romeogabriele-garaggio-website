@@ -1,9 +1,9 @@
 import type { ExtendedRecordMap } from 'notion-types'
 import { getBlockValue, parsePageId } from 'notion-utils'
 
-// Menu tasto destro 🖱️: la proprietà "Link" di una riga del database dice cosa
-// apre la voce al posto della sua sottopagina (vuota = la sottopagina).
-// lib/notion.ts (markContextMenus) legge la proprietà e la scrive in
+// Menu tasto destro 🖱️: una voce scritta "Nome | https://…" (o con la proprietà
+// "Link" compilata) apre quel link al posto della sua sottopagina.
+// lib/notion.ts (markContextMenus) legge il link e lo scrive in
 // format.menu_link; qui diventa l'indirizzo vero.
 // Vanno bene: un sito, una pagina o un blocco (anche copiati da Notion),
 // "mailto:" e "tel:".

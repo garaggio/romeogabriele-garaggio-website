@@ -18,6 +18,7 @@ import {
   navigationStyle
 } from './config'
 import { getTweetsMap } from './get-tweets'
+import { resolveMenuLink } from './menu-links'
 import { notion } from './notion-api'
 import { getPreviewImageMap } from './preview-images'
 import { youtubeIdFrom, youtubeStartFrom } from './television'
@@ -725,6 +726,50 @@ const menuMarker = (text: string) => {
   }
 }
 
+// Link scritto nel nome della voce: "Nome | https://…", oppure un link (Cmd+K)
+// sul nome. Nel menu resta solo il nome, come testo normale: la voce intera
+// apre il link. Notion può salvare l'indirizzo incollato come testo, come link
+// o come menzione di una pagina o di un sito ("lm").
+function takeTitleLink(row: any): string | undefined {
+  const title: any[] = row.properties?.title ?? []
+  const bar = title.findIndex(([text]) => String(text).includes('|'))
+  const linkOf = (segments: any[]) => {
+    const link = firstLink(segments)
+    if (link) return link.url ?? `/${link.pageId}`
+    for (const [, decorations] of segments) {
+      for (const [type, value] of decorations ?? []) {
+        if (type === 'lm' && value?.href) return String(value.href)
+      }
+    }
+    return undefined
+  }
+
+  let name = title
+  let raw: string | undefined
+  if (bar >= 0) {
+    const [text, decorations] = title[bar]
+    const at = String(text).indexOf('|')
+    const withText = (t: string) => (decorations ? [t, decorations] : [t])
+    name = [...title.slice(0, bar), withText(text.slice(0, at).trimEnd())]
+    const rest = [withText(text.slice(at + 1)), ...title.slice(bar + 1)]
+    const written = getTextContent(rest).trim()
+    raw = linkOf(rest) ?? (/\s/.test(written) ? undefined : written)
+  } else {
+    raw = linkOf(title)
+  }
+  if (!raw || !resolveMenuLink(raw, (id) => id)) return undefined
+
+  name = name
+    .filter(([text]) => text && text !== '‣')
+    .map(([text, decorations]) => [
+      text,
+      (decorations ?? []).filter(([type]: any) => type !== 'a')
+    ])
+  if (!getTextContent(name).trim()) return undefined
+  row.properties = { ...row.properties, title: name }
+  return raw
+}
+
 // Proprietà "Link" del database (tipo URL o testo): la voce del menu apre
 // quell'indirizzo invece della sottopagina (lib/menu-links.ts). Nel menu la
 // proprietà non si vede.
@@ -738,7 +783,6 @@ function markMenuLinks(recordMap: ExtendedRecordMap, database: any) {
       ['url', 'text'].includes(property?.type) &&
       property.name?.trim().toLowerCase() === 'link'
   )?.[0]
-  if (!propertyId) return
 
   for (const viewId of database.view_ids ?? []) {
     const format = (getBlockValue(recordMap.collection_view[viewId]) as any)
@@ -754,12 +798,14 @@ function markMenuLinks(recordMap: ExtendedRecordMap, database: any) {
     if (row?.parent_table !== 'collection' || row.parent_id !== collectionId) {
       continue
     }
-    const value = row.properties?.[propertyId]
+    const value = propertyId ? row.properties?.[propertyId] : undefined
     const link = firstLink(value)
     const raw =
       link?.url ??
       (link?.pageId ? `/${link.pageId}` : getTextContent(value).trim())
-    if (raw) row.format = { ...row.format, menu_link: raw }
+    const titleLink = takeTitleLink(row)
+    const menuLink = titleLink || raw
+    if (menuLink) row.format = { ...row.format, menu_link: menuLink }
   }
 }
 

@@ -725,6 +725,44 @@ const menuMarker = (text: string) => {
   }
 }
 
+// Proprietà "Link" del database (tipo URL o testo): la voce del menu apre
+// quell'indirizzo invece della sottopagina (lib/menu-links.ts). Nel menu la
+// proprietà non si vede.
+function markMenuLinks(recordMap: ExtendedRecordMap, database: any) {
+  const collectionId = getBlockCollectionId(database, recordMap)
+  const collection: any = getBlockValue(
+    recordMap.collection[collectionId ?? '']
+  )
+  const propertyId = Object.entries<any>(collection?.schema ?? {}).find(
+    ([, property]) =>
+      ['url', 'text'].includes(property?.type) &&
+      property.name?.trim().toLowerCase() === 'link'
+  )?.[0]
+  if (!propertyId) return
+
+  for (const viewId of database.view_ids ?? []) {
+    const format = (getBlockValue(recordMap.collection_view[viewId]) as any)
+      ?.format
+    if (!format?.list_properties) continue
+    format.list_properties = format.list_properties.filter(
+      (p: any) => p.property !== propertyId
+    )
+  }
+
+  for (const entry of Object.values(recordMap.block)) {
+    const row: any = getBlockValue(entry)
+    if (row?.parent_table !== 'collection' || row.parent_id !== collectionId) {
+      continue
+    }
+    const value = row.properties?.[propertyId]
+    const link = firstLink(value)
+    const raw =
+      link?.url ??
+      (link?.pageId ? `/${link.pageId}` : getTextContent(value).trim())
+    if (raw) row.format = { ...row.format, menu_link: raw }
+  }
+}
+
 function markContextMenus(recordMap: ExtendedRecordMap) {
   const valueOf = (id: string) => blockValue(recordMap, id)
   const textOf = (id: string) => textOfBlock(recordMap, id)
@@ -738,6 +776,7 @@ function markContextMenus(recordMap: ExtendedRecordMap) {
       const view: any = getBlockValue(recordMap.collection_view[viewId])
       if (view) view.type = 'list'
     }
+    markMenuLinks(recordMap, block)
   }
 
   // stessa forma di un blocco già presente (react-notion-x la legge così)

@@ -1339,6 +1339,25 @@ a.notion-bookmark:focus-visible {
   animation: g-search-flash 2.2s ease-out;
 }
 
+/* sul giallo il testo (anche link e parole colorate) diventa scuro */
+.g-search-target:is(.notion-h, .notion-text, .notion-quote, .notion-list),
+.g-search-target:is(.notion-h, .notion-text, .notion-quote, .notion-list)
+  :is(a, b, i, em, span, li) {
+  animation: g-search-ink 2.2s ease-out;
+}
+.g-search-target:is(.notion-h, .notion-text, .notion-quote, .notion-list) {
+  animation:
+    g-search-flash 2.2s ease-out,
+    g-search-ink 2.2s ease-out;
+}
+
+@keyframes g-search-ink {
+  0%,
+  35% {
+    color: var(--g-yellow-ink);
+  }
+}
+
 @keyframes g-search-flash {
   0%,
   35% {
@@ -1352,8 +1371,9 @@ a.notion-bookmark:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .g-search-target {
-    animation: none;
+  .g-search-target,
+  .g-search-target * {
+    animation: none !important;
   }
 }
 

@@ -28,6 +28,7 @@ import { getAppRows } from '@/lib/appstore'
 import { getLockScreens } from '@/lib/lockscreen'
 import { mapImageUrl } from '@/lib/map-image-url'
 import { mapPageUrl } from '@/lib/map-page-url'
+import { getMenuLinks } from '@/lib/menu-links'
 import {
   getGalleryDownloads,
   getScrapbooks,
@@ -39,6 +40,7 @@ import { searchNotion } from '@/lib/search-notion'
 import { getTelevisions } from '@/lib/television'
 import { useDarkMode } from '@/lib/use-dark-mode'
 import { Footer } from './Footer'
+import { MenuLinksContext, PageLink } from './MenuLink'
 import { NotionPageHeader } from './NotionPageHeader'
 import { PageAside } from './PageAside'
 import {
@@ -207,6 +209,7 @@ const CodeOrCustom = (props: any) =>
 const notionRendererComponents: Partial<NotionComponents> = {
   nextImage: Image,
   nextLink: Link,
+  PageLink,
   Code: CodeOrCustom,
   Collection,
   Equation,
@@ -422,13 +425,27 @@ export function NotionPage({
     g.block = block
   }, [block, pageId, recordMap, site.rootNotionPageId, title])
 
-  // dalla ricerca: "/pagina#<id del blocco>" apre la pagina nel punto trovato
+  // dalla ricerca, da un link o da un pulsante: "/pagina#<id del blocco>" apre
+  // la pagina nel punto indicato e lo illumina di giallo
   React.useEffect(() => {
-    const scrollToBlock = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1))
-      if (!/^[\da-f]{32}$/i.test(id) || document.getElementById(id)) return
+    const root = document.documentElement
+    let stop = () => {}
 
-      const target = document.querySelector<HTMLElement>(`.notion-block-${id}`)
+    const scrollToBlock = () => {
+      stop()
+      let id = ''
+      try {
+        id = decodeURIComponent(window.location.hash.slice(1)).toLowerCase()
+      } catch {
+        // indirizzo scritto male: la pagina resta dov'è
+      }
+      if (!/^[\da-f]{32}$/.test(id)) return
+
+      // i titoli hanno un'ancora: si fermano sotto la barra, come dall'indice
+      const anchor = document.getElementById(id)
+      const target =
+        anchor?.closest<HTMLElement>('.notion-h') ??
+        document.querySelector<HTMLElement>(`.notion-block-${id}`)
       if (!target) return
 
       // se il punto è dentro un blocco a scomparsa chiuso, lo apriamo
@@ -436,18 +453,45 @@ export function NotionPage({
         if (el instanceof HTMLDetailsElement) el.open = true
       }
 
-      target.scrollIntoView({ block: 'center' })
-      target.classList.remove('g-search-target')
-      void target.offsetWidth
-      target.classList.add('g-search-target')
+      const scroll = () =>
+        anchor
+          ? target.scrollIntoView({ block: 'start' })
+          : target.scrollIntoView({ block: 'center' })
+      scroll()
 
       // le immagini che si caricano spostano il testo: ricentriamo una volta
-      setTimeout(() => target.scrollIntoView({ block: 'center' }), 500)
+      const timer = setTimeout(scroll, 500)
+
+      // il giallo parte quando il blocco si vede: a pagina comparsa (senza
+      // "g-wait", vedi sopra) e a scorrimento arrivato
+      target.classList.remove('g-search-target')
+      const inView = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        inView.disconnect()
+        target.classList.add('g-search-target')
+      })
+      const revealed = new MutationObserver(() => watch())
+      const watch = () => {
+        if (root.classList.contains('g-wait')) return
+        revealed.disconnect()
+        inView.observe(target)
+      }
+      revealed.observe(root, { attributeFilter: ['class'] })
+      watch()
+
+      stop = () => {
+        clearTimeout(timer)
+        revealed.disconnect()
+        inView.disconnect()
+      }
     }
 
     scrollToBlock()
     window.addEventListener('hashchange', scrollToBlock)
-    return () => window.removeEventListener('hashchange', scrollToBlock)
+    return () => {
+      stop()
+      window.removeEventListener('hashchange', scrollToBlock)
+    }
   }, [pageId])
 
   // Gallerie foto (callout 🖼️, vedi lib/notion.ts), con i comandi del
@@ -1070,33 +1114,41 @@ export function NotionPage({
     [recordMap, siteMapPageUrl]
   )
 
+  // menu tasto destro: le voci che aprono un link invece della sottopagina
+  const menuLinks = React.useMemo(
+    () => getMenuLinks(recordMap, siteMapPageUrl),
+    [recordMap, siteMapPageUrl]
+  )
+
   return (
     <>
       {isLiteMode && <BodyClassName className='notion-lite' />}
 
       <CustomBlocksContext value={customBlocks}>
-        <NotionRenderer
-          bodyClassName={cs(pageId === site.rootNotionPageId && 'index-page')}
-          darkMode={isDarkMode}
-          components={notionRendererComponents}
-          recordMap={recordMap}
-          rootPageId={site.rootNotionPageId}
-          rootDomain={site.domain}
-          fullPage={!isLiteMode}
-          previewImages={!!recordMap.preview_images}
-          showCollectionViewDropdown={false}
-          showTableOfContents={false}
-          minTableOfContentsItems={minTableOfContentsItems}
-          defaultPageIcon={config.defaultPageIcon}
-          defaultPageCover={config.defaultPageCover}
-          defaultPageCoverPosition={config.defaultPageCoverPosition}
-          mapPageUrl={siteMapPageUrl}
-          mapImageUrl={mapImageUrl}
-          searchNotion={config.isSearchEnabled ? searchNotion : undefined}
-          pageAside={pageAside}
-          pageTitle={pageTitle}
-          footer={<Footer />}
-        />
+        <MenuLinksContext value={menuLinks}>
+          <NotionRenderer
+            bodyClassName={cs(pageId === site.rootNotionPageId && 'index-page')}
+            darkMode={isDarkMode}
+            components={notionRendererComponents}
+            recordMap={recordMap}
+            rootPageId={site.rootNotionPageId}
+            rootDomain={site.domain}
+            fullPage={!isLiteMode}
+            previewImages={!!recordMap.preview_images}
+            showCollectionViewDropdown={false}
+            showTableOfContents={false}
+            minTableOfContentsItems={minTableOfContentsItems}
+            defaultPageIcon={config.defaultPageIcon}
+            defaultPageCover={config.defaultPageCover}
+            defaultPageCoverPosition={config.defaultPageCoverPosition}
+            mapPageUrl={siteMapPageUrl}
+            mapImageUrl={mapImageUrl}
+            searchNotion={config.isSearchEnabled ? searchNotion : undefined}
+            pageAside={pageAside}
+            pageTitle={pageTitle}
+            footer={<Footer />}
+          />
+        </MenuLinksContext>
       </CustomBlocksContext>
     </>
   )

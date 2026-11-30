@@ -253,6 +253,14 @@ a.notif:focus-visible {
   -webkit-user-drag: none;
 }
 
+/* 🔳 in Notion: l'immagine riempie tutta la tessera, con i suoi angoli */
+.appIconImage[data-fill] {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .notifText {
   display: block;
   min-width: 0;

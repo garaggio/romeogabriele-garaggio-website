@@ -4,7 +4,7 @@ Sito personale costruito con Next.js e Notion: i contenuti si scrivono in Notion
 
 ## Come si usa
 
-La guida completa per impaginare da Notion (segni da mettere nei callout, didascalie, gallerie, notifiche, menu, download…) è in `docs/guida` e nel PDF "Guida-Notion-sito-Garaggio v5.0_def".
+La guida completa per impaginare da Notion (segni da mettere nei callout, didascalie, gallerie, notifiche, menu, download…) è in `docs/guida` e nel PDF "Guida-Notion-sito-Garaggio-v6.0".
 
 ## Struttura
 

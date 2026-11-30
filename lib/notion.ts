@@ -920,10 +920,14 @@ function markAppRows(recordMap: ExtendedRecordMap) {
 //       🎸 Titolo | quando | testo
 //     l'emoji iniziale è l'icona dell'app; un link o una pagina menzionata
 //     nella riga rende la notifica cliccabile.
+//     🔳 accanto all'icona personalizzata (prima o dopo): l'immagine riempie
+//     tutta la tessera bianca, per i loghi con il loro colore di sfondo. Se
+//     non è quadrata si ritagliano i lati in più. Il segno non si vede.
 // Con 🔔 al posto di 🔒 le stesse notifiche stanno in un riquadro generico in
 // stile macOS (niente iPhone): stessa scrittura, aspetto diverso.
 // Il callout prende il colore finto "lockscreen" e i dati in format.lock_screen.
 const macIcons = ['🔔']
+const fillIcon = '🔳'
 const lockIcons = ['🔒', '🔐', ...macIcons]
 const leadingEmoji =
   /^(\p{Extended_Pictographic}️?(‍\p{Extended_Pictographic}️?)*)\s*/u
@@ -950,7 +954,10 @@ function markLockScreens(recordMap: ExtendedRecordMap) {
     (recordMap as any).custom_emojis ?? {}
   // emoji personalizzata all'inizio della riga: ["‣", [["ce", id, spazio]]]
   const leadingCustomEmoji = (rich?: any[]) => {
-    const first = rich?.[0]
+    // prima dell'icona possono esserci solo spazi o il segno 🔳
+    const first = rich?.find(
+      ([text]) => String(text).replaceAll(fillIcon, '').trim() !== ''
+    )
     const ce = (first?.[1] ?? []).find((d: any) => d?.[0] === 'ce')
     return ce ? customEmojis[ce[1]] : undefined
   }
@@ -990,7 +997,10 @@ function markLockScreens(recordMap: ExtendedRecordMap) {
       // una notifica per riga: righe di testo, oppure blocchi di codice
       // (capita incollando gli esempi: ogni riga del blocco è una notifica)
       const addNotification = (id: string, raw: string, rich?: any[]) => {
-        const text = raw.replaceAll('‣', '').trim()
+        let text = raw.replaceAll('‣', '').trim()
+        // 🔳 vale solo accanto all'icona, a inizio riga
+        const fill = text.startsWith(fillIcon)
+        if (fill) text = text.slice(fillIcon.length).trim()
         if (!text) return
         // divisorio: "// Tour passati"
         if (text.startsWith('//')) {
@@ -1008,6 +1018,7 @@ function markLockScreens(recordMap: ExtendedRecordMap) {
           id,
           icon: emoji?.[1],
           iconImage,
+          iconFill: (fill && !!iconImage) || undefined,
           title: title || '',
           when: when || undefined,
           body: body || undefined,

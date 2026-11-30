@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>Guida Notion · Sito Garaggio</title>
+    <!-- Documentazione: formattazioni Notion (un capitolo ciascuna, con esempio dal sito) e parametri del codice. Niente registro delle modifiche. -->
+    <style>
+      @page {
+        size: A4;
+        margin: 17mm 17mm 18mm;
+      }
+      :root {
+        --blue: #0a1a9e;
+        --yellow: #ffd83a;
+        --ink: #17181c;
+        --muted: #5b5e69;
+        --line: #dfe1e8;
+        --soft: #f4f5f9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      body {
+        margin: 0;
+        font:
+          10pt/1.45 'Helvetica Neue',
+          Helvetica,
+          Arial,
+          sans-serif;
+        color: var(--ink);
+      }
+      .cover {
+        background: var(--blue);
+        color: #fff;
+        padding: 11mm 10mm;
+        border-radius: 4mm;
+        margin-bottom: 7mm;
+      }
+      .cover div {
+        font-size: 30pt;
+        font-weight: 300;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .cover p {
+        margin: 4mm 0 0;
+        color: var(--yellow);
+      }
+      .toc h3 {
+        margin: 5mm 0 2mm;
+      }
+      .toc ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        columns: 2;
+        column-gap: 8mm;
+      }
+      .toc li {
+        margin: 0;
+        padding: 1.2mm 0;
+        border-bottom: 1px solid var(--line);
+        break-inside: avoid;
+      }
+      .toc a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .toc b {
+        display: inline-block;
+        width: 8mm;
+        color: var(--blue);
+      }
+      h1.part {
+        break-before: page;
+        margin: 0 0 5mm;
+        padding: 4mm 5mm;
+        border-radius: 3mm;
+        background: var(--blue);
+        color: #fff;
+        font-size: 17pt;
+        font-weight: 400;
+      }
+      h2 {
+        margin: 7mm 0 2.5mm;
+        font-size: 14.5pt;
+        color: var(--blue);
+        break-after: avoid;
+      }
+      h2 .n {
+        display: inline-block;
+        min-width: 8mm;
+        margin-right: 3mm;
+        padding: 0.4mm 1.5mm;
+        border-radius: 2mm;
+        background: var(--yellow);
+        color: var(--ink);
+        font-size: 11pt;
+        text-align: center;
+      }
+      h3 {
+        margin: 3.5mm 0 1.2mm;
+        font-size: 10.5pt;
+        break-after: avoid;
+      }
+      p {
+        margin: 0 0 2mm;
+      }
+      ul,
+      ol {
+        margin: 0 0 2.5mm;
+        padding-left: 5.5mm;
+      }
+      li {
+        margin-bottom: 0.8mm;
+        break-inside: avoid;
+      }
+      .k,
+      pre {
+        font-family: Menlo, monospace;
+        font-size: 8.3pt;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 1.2mm;
+      }
+      .k {
+        padding: 0.1mm 1.1mm;
+      }
+      pre {
+        margin: 0 0 2.5mm;
+        padding: 2mm 3mm;
+        white-space: pre-wrap;
+        line-height: 1.55;
+        break-inside: avoid;
+        break-after: avoid;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1mm 0 3.5mm;
+        font-size: 9.2pt;
+      }
+      th {
+        text-align: left;
+        padding: 1mm 2mm;
+        border-bottom: 1.5px solid var(--ink);
+        font-size: 7pt;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      td {
+        padding: 1.2mm 2mm;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      tr {
+        break-inside: avoid;
+      }
+      td:first-child {
+        font-weight: 600;
+        width: 34%;
+      }
+      .par {
+        table-layout: fixed;
+      }
+      .par th:nth-child(1) {
+        width: 25%;
+      }
+      .par th:nth-child(2) {
+        width: 43%;
+      }
+      .segni td:first-child {
+        width: 27%;
+      }
+      .mk {
+        display: inline-block;
+        padding: 0 0.6mm;
+        border-radius: 1mm;
+        background: #1b1b1d;
+        line-height: 1.25;
+      }
+      .keep {
+        break-after: avoid;
+      }
+
+      @page {
+        @bottom-right {
+          content: counter(page);
+          font: 8pt Helvetica;
+          color: #5b5e69;
+        }
+      }
+      .toc h3 {
+        margin: 4mm 0 0;
+      }
+      .toc h4 {
+        margin: 2.2mm 0 0.6mm;
+        font-size: 8.5pt;
+        color: var(--muted);
+      }
+      .toc li {
+        padding: 0.55mm 0;
+        font-size: 9.2pt;
+      }
+      .cover {
+        padding: 8mm 10mm;
+        margin-bottom: 3mm;
+      }
+      .cover div {
+        font-size: 25pt;
+      }
+      .cap {
+        break-inside: avoid;
+      }
+      section > h2 {
+        margin-top: 7mm;
+      }
+      .gruppo {
+        margin: 8mm 0 -2mm;
+        padding-bottom: 1mm;
+        border-bottom: 1.5px solid var(--blue);
+        color: var(--muted);
+        font-size: 8pt;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        break-after: avoid;
+      }
+      .lab {
+        margin: 2mm 0 1mm;
+        font-size: 6.8pt;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+        break-after: avoid;
+      }
+      .es {
+        break-inside: avoid;
+      }
+      figure {
+        margin: 0 0 2mm;
+        break-inside: avoid;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        border-radius: 2mm;
+      }
+      figcaption {
+        margin-top: 1mm;
+        font-size: 8pt;
+        color: var(--muted);
+      }
+      .col {
+        display: inline-block;
+        width: 3.6mm;
+        height: 3.6mm;
+        margin-right: 1.5mm;
+        border-radius: 50%;
+        border: 1px solid #0002;
+        vertical-align: -0.7mm;
+      }
+      .segni td:last-child a {
+        color: var(--blue);
+        font-weight: 700;
+      }
+      pre {
+        break-after: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cover">
+      <div>Guida Notion<br />Sito Garaggio</div>
+      <p>Formattazioni e parametri · garaggio.art v6.0</p>
+    </div>
+    <div class="toc">
+      <h3>Parte A · Scrivere in Notion</h3>
+      <h4>Per iniziare</h4>
+      <ul>
+        <li>
+          <a href="#s1"><b>1</b>Regole di base</a>
+        </li>
+        <li>
+          <a href="#s2"><b>2</b>Tutti i segni</a>
+        </li>
+      </ul>
+      <h4>Intestazione della pagina</h4>
+      <ul>
+        <li>
+          <a href="#s3"><b>3</b>Titolo su più righe ➡️</a>
+        </li>
+        <li>
+          <a href="#s4"><b>4</b>Grandezza del titolo 🔠</a>
+        </li>
+        <li>
+          <a href="#s5"><b>5</b>Sottotitolo 🔠</a>
+        </li>
+        <li>
+          <a href="#s6"><b>6</b>Tempo di lettura 📖</a>
+        </li>
+      </ul>
+      <h4>Testo</h4>
+      <ul>
+        <li>
+          <a href="#s7"><b>7</b>Testo normale, grassetto, corsivo, barrato</a>
+        </li>
+        <li>
+          <a href="#s8"><b>8</b>Evidenziatore</a>
+        </li>
+        <li>
+          <a href="#s9"><b>9</b>Testo giallo</a>
+        </li>
+        <li>
+          <a href="#s10"><b>10</b>Link nel testo</a>
+        </li>
+        <li>
+          <a href="#s11"><b>11</b>Citazione</a>
+        </li>
+        <li>
+          <a href="#s12"><b>12</b>Codice in linea</a>
+        </li>
+        <li>
+          <a href="#s13"><b>13</b>Blocco di codice</a>
+        </li>
+        <li>
+          <a href="#s14"><b>14</b>Divisore</a>
+        </li>
+        <li>
+          <a href="#s15"><b>15</b>Titoli 1, 2 e 3</a>
+        </li>
+        <li>
+          <a href="#s16"><b>16</b>Elenchi e cose da fare</a>
+        </li>
+        <li>
+          <a href="#s17"><b>17</b>Toggle</a>
+        </li>
+        <li>
+          <a href="#s18"><b>18</b>Indice della pagina</a>
+        </li>
+      </ul>
+      <h4>Pagine</h4>
+      <ul>
+        <li>
+          <a href="#s19"><b>19</b>Sottopagina</a>
+        </li>
+        <li>
+          <a href="#s20"><b>20</b>Cartelle della home</a>
+        </li>
+        <li>
+          <a href="#s21"><b>21</b>Sottopagine nascoste 🙈</a>
+        </li>
+      </ul>
+      <h4>Riquadri</h4>
+      <ul>
+        <li>
+          <a href="#s22"><b>22</b>Avviso</a>
+        </li>
+        <li>
+          <a href="#s23"><b>23</b>Nastro giallo</a>
+        </li>
+        <li>
+          <a href="#s24"><b>24</b>Pulsante</a>
+        </li>
+      </ul>
+      <h4>Foto, video e file</h4>
+      <ul>
+        <li>
+          <a href="#s25"><b>25</b>Foto singola</a>
+        </li>
+        <li>
+          <a href="#s26"><b>26</b>Video e audio</a>
+        </li>
+        <li>
+          <a href="#s27"><b>27</b>File da scaricare</a>
+        </li>
+        <li>
+          <a href="#s28"><b>28</b>Galleria a scorrimento 🖼️</a>
+        </li>
+        <li>
+          <a href="#s29"><b>29</b>Galleria a finestra classica 🗂️</a>
+        </li>
+        <li>
+          <a href="#s30"><b>30</b>Galleria a finestra ritoccata 🗃️</a>
+        </li>
+        <li>
+          <a href="#s31"><b>31</b>Scaricare dalle gallerie ⬇️</a>
+        </li>
+      </ul>
+      <h4>Elementi speciali</h4>
+      <ul>
+        <li>
+          <a href="#s32"
+            ><b>32</b>Menu tasto destro <span class="mk">🖱️</span></a
+          >
+        </li>
+        <li>
+          <a href="#s33"><b>33</b>Notifiche macOS 🔔</a>
+        </li>
+        <li>
+          <a href="#s34"><b>34</b>Notifiche iPhone 🔒</a>
+        </li>
+        <li>
+          <a href="#s35"><b>35</b>Icone delle notifiche, a riempimento 🔳</a>
+        </li>
+        <li>
+          <a href="#s36"><b>36</b>Anteprima di un link 👁️</a>
+        </li>
+        <li>
+          <a href="#s37"><b>37</b>Merch, riga App Store 🛍️</a>
+        </li>
+        <li>
+          <a href="#s38"><b>38</b>Televisore YouTube 📺</a>
+        </li>
+      </ul>
+      <h3>Parte B · Parametri nel codice</h3>
+      <ul>
+        <li>
+          <a href="#s39"><b>39</b>Come si cambia un parametro</a>
+        </li>
+        <li>
+          <a href="#s40"><b>40</b>Testo, colori e barre</a>
+        </li>
+        <li>
+          <a href="#s41"><b>41</b>Titolo, sottotitolo, tempo di lettura</a>
+        </li>
+        <li>
+          <a href="#s42"><b>42</b>Foto singole e gallerie</a>
+        </li>
+        <li>
+          <a href="#s43"><b>43</b>Menu, notifiche, link e televisore</a>
+        </li>
+        <li>
+          <a href="#s44"><b>44</b>Impostazioni del sito</a>
+        </li>
+      </ul>
+    </div>
+
+    <h1 class="part">Parte A · Scrivere in Notion</h1>
+
+    <div class="gruppo">Per iniziare</div>
+
+    <section class="cap">
+      <h2 id="s1"><span class="n">1</span>Regole di base</h2>
+      <ul>
+        <li>
+          Le pagine devono stare dentro la home, pubblicata con
+          <b>Condividi → Pubblica sul web</b>.
+        </li>
+        <li>
+          Nel menu ••• della pagina lascia <b>Default</b> come carattere e tieni
+          spenti <b>Testo piccolo</b> e <b>Larghezza piena</b>.
+        </li>
+        <li>
+          Le modifiche compaiono sul sito in pochi secondi: ricarica una o due
+          volte.
+        </li>
+        <li>
+          Un <b>segno</b> è un’emoji che cambia l’aspetto di un blocco. Usa
+          l’emoji normale, non un’icona personalizzata.
+        </li>
+        <li>
+          I campi di una riga si separano con <span class="k">|</span>. Per
+          andare a capo dentro un blocco: <span class="k">Maiusc</span> +
+          <span class="k">Invio</span>.
+        </li>
+        <li>
+          Su Mac le emoji si aprono con <span class="k">Ctrl</span> +
+          <span class="k">Cmd</span> + <span class="k">Spazio</span>.
+        </li>
+      </ul>
+    </section>
+    <section class="cap">
+      <h2 id="s2"><span class="n">2</span>Tutti i segni</h2>
+      <table class="segni">
+        <thead>
+          <tr>
+            <th>Segno</th>
+            <th>Dove si scrive</th>
+            <th>Risultato</th>
+            <th>Cap.</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>➡️</td>
+          <td>Nel titolo della pagina</td>
+          <td>A capo con una nuova freccia</td>
+          <td><a href="#s3">3</a></td>
+        </tr>
+        <tr>
+          <td>🔠</td>
+          <td>In fondo al titolo</td>
+          <td>Grandezza del titolo</td>
+          <td><a href="#s4">4</a></td>
+        </tr>
+        <tr>
+          <td>🔠</td>
+          <td>In un paragrafo, dopo il testo</td>
+          <td>Sottotitolo</td>
+          <td><a href="#s5">5</a></td>
+        </tr>
+        <tr>
+          <td>📖</td>
+          <td>Da solo in un paragrafo</td>
+          <td>Tempo di lettura</td>
+          <td><a href="#s6">6</a></td>
+        </tr>
+        <tr>
+          <td>🙈</td>
+          <td>Icona o prima riga di un callout</td>
+          <td>Sottopagine nascoste</td>
+          <td><a href="#s21">21</a></td>
+        </tr>
+        <tr>
+          <td>🖼️ 📷 📸 «Galleria»</td>
+          <td>Icona o prima riga di un callout</td>
+          <td>Galleria a scorrimento</td>
+          <td><a href="#s28">28</a></td>
+        </tr>
+        <tr>
+          <td>🗂️ 📇 «Raccoglitore»</td>
+          <td>Icona o prima riga di un callout</td>
+          <td>Galleria a finestra classica</td>
+          <td><a href="#s29">29</a></td>
+        </tr>
+        <tr>
+          <td>🗃️</td>
+          <td>Icona o prima riga di un callout</td>
+          <td>Galleria a finestra ritoccata</td>
+          <td><a href="#s30">30</a></td>
+        </tr>
+        <tr>
+          <td>⬇️ 📥</td>
+          <td>Insieme al segno di una galleria</td>
+          <td>Pulsante per scaricare</td>
+          <td><a href="#s31">31</a></td>
+        </tr>
+        <tr>
+          <td><span class="mk">🖱️</span></td>
+          <td>Didascalia di una foto, callout, nome di un database</td>
+          <td>Menu tasto destro</td>
+          <td><a href="#s32">32</a></td>
+        </tr>
+        <tr>
+          <td>---</td>
+          <td>Riga del database del menu</td>
+          <td>Linea di separazione</td>
+          <td><a href="#s32">32</a></td>
+        </tr>
+        <tr>
+          <td>🔔</td>
+          <td>Icona o prima riga di un callout</td>
+          <td>Notifiche macOS</td>
+          <td><a href="#s33">33</a></td>
+        </tr>
+        <tr>
+          <td>🔒 🔐</td>
+          <td>Icona o prima riga di un callout</td>
+          <td>Notifiche iPhone</td>
+          <td><a href="#s34">34</a></td>
+        </tr>
+        <tr>
+          <td>//</td>
+          <td>Inizio di una riga nelle notifiche</td>
+          <td>Divisorio</td>
+          <td><a href="#s33">33</a></td>
+        </tr>
+        <tr>
+          <td>🔳</td>
+          <td>Accanto all’icona di una notifica</td>
+          <td>Icona a riempimento</td>
+          <td><a href="#s35">35</a></td>
+        </tr>
+        <tr>
+          <td>👁️</td>
+          <td>Inizio della didascalia di un link</td>
+          <td>Anteprima</td>
+          <td><a href="#s36">36</a></td>
+        </tr>
+        <tr>
+          <td>🛍️</td>
+          <td>Inizio della didascalia di un segnalibro</td>
+          <td>Riga App Store</td>
+          <td><a href="#s37">37</a></td>
+        </tr>
+        <tr>
+          <td>📺</td>
+          <td>Callout, o didascalia di un link YouTube</td>
+          <td>Televisore</td>
+          <td><a href="#s38">38</a></td>
+        </tr>
+      </table>
+    </section>
+    <div class="gruppo">Intestazione della pagina</div>
+
+    <section class="cap">
+      <h2 id="s3"><span class="n">3</span>Titolo su più righe ➡️</h2>
+      <p>
+        ➡️ nel titolo della pagina, dove vuoi andare a capo. Grassetto, corsivo
+        e link dentro il titolo si perdono.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>PRESS ➡️ KIT</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 75%">
+          <img src="img/guida/titolo.jpg" alt="Esempio sul sito" />
+          <figcaption>Titolo con ➡️, grandezza e sottotitolo con 🔠</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s4"><span class="n">4</span>Grandezza del titolo 🔠</h2>
+      <p>
+        In fondo al titolo della pagina. <span class="k">100%</span> è la misura
+        normale; si va da 30% a 300%.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>PRESS ➡️ KIT 🔠 120%</pre>
+      <p class="keep">
+        Grandezza e sottotitolo si possono scrivere anche insieme nel titolo;
+        l’ultima percentuale è del sottotitolo:
+      </p>
+      <pre>PRESS KIT 🔠 150% | Materiali per la stampa | 90%</pre>
+    </section>
+    <section class="cap">
+      <h2 id="s5"><span class="n">5</span>Sottotitolo 🔠</h2>
+      <p>
+        Un paragrafo in un punto qualsiasi della pagina: il testo, poi 🔠 e la
+        grandezza (facoltativa). Vale il primo della pagina; se il sottotitolo è
+        anche nel titolo, vince il titolo.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>/Garaggio/Studio 🔠 150%</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 75%">
+          <img src="img/guida/home.jpg" alt="Esempio sul sito" />
+          <figcaption>
+            Compare anche nel nome della scheda del browser
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s6"><span class="n">6</span>Tempo di lettura 📖</h2>
+      <p>
+        Un paragrafo con <b>solo</b> 📖, in un punto qualsiasi. Il calcolo è
+        automatico; cancella il paragrafo per toglierlo.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>📖</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/lettura.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <div class="gruppo">Testo</div>
+
+    <section class="cap">
+      <h2 id="s7">
+        <span class="n">7</span>Testo normale, grassetto, corsivo, barrato
+      </h2>
+      <p>Si scrivono come sempre. Il testo è bianco e giustificato.</p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-normale.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s8"><span class="n">8</span>Evidenziatore</h2>
+      <p>
+        Un colore di <b>sfondo</b> qualsiasi diventa l’evidenziatore giallo.
+      </p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-evid.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s9"><span class="n">9</span>Testo giallo</h2>
+      <p>Colore del <b>testo</b> «Giallo». Evita gli altri colori del testo.</p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-giallo.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s10"><span class="n">10</span>Link nel testo</h2>
+      <p>
+        Seleziona le parole e premi <span class="k">Cmd</span> +
+        <span class="k">K</span>.
+      </p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-link.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s11"><span class="n">11</span>Citazione</h2>
+      <div class="lab">In Notion</div>
+      <pre>&quot; + spazio</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-citazione.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s12"><span class="n">12</span>Codice in linea</h2>
+      <div class="lab">In Notion</div>
+      <pre>`parole tra accenti gravi`</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-inline.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s13"><span class="n">13</span>Blocco di codice</h2>
+      <div class="lab">In Notion</div>
+      <pre>/codice</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-codice.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s14"><span class="n">14</span>Divisore</h2>
+      <div class="lab">In Notion</div>
+      <pre>---</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-divisore.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s15"><span class="n">15</span>Titoli 1, 2 e 3</h2>
+      <p>Servono anche all’indice. Non usare il grassetto al loro posto.</p>
+      <div class="lab">In Notion</div>
+      <pre>#  ##  ###  + spazio</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-titoli.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s16"><span class="n">16</span>Elenchi e cose da fare</h2>
+      <div class="lab">In Notion</div>
+      <pre>- + spazio     1. + spazio     [] + spazio</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-elenchi.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s17"><span class="n">17</span>Toggle</h2>
+      <div class="lab">In Notion</div>
+      <pre>&gt; + spazio</pre>
+      <p>
+        Il contenuto va <b>dentro</b>, rientrato con <span class="k">Tab</span>.
+      </p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/t-toggle.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s18"><span class="n">18</span>Indice della pagina</h2>
+      <p>Funziona solo se nella pagina ci sono dei titoli.</p>
+      <div class="lab">In Notion</div>
+      <pre>/indice</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/indice.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <div class="gruppo">Pagine</div>
+
+    <section class="cap">
+      <h2 id="s19"><span class="n">19</span>Sottopagina</h2>
+      <p>Il titolo diventa anche l’indirizzo.</p>
+      <div class="lab">In Notion</div>
+      <pre>/pagina</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/sottopagina.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s20"><span class="n">20</span>Cartelle della home</h2>
+      <ul>
+        <li>
+          Sono un database in vista Galleria:
+          <span class="k">+ Nuovo</span> aggiunge una cartella, l’ordine è
+          quello delle schede.
+        </li>
+        <li>
+          <b>Icona:</b> apri la pagina → Aggiungi icona → Carica. PNG
+          trasparente quadrato, almeno 512 × 512 px.
+        </li>
+        <li>
+          <b>Nascondere:</b> proprietà casella di controllo
+          <span class="k">Public</span>, spenta su quella pagina.
+        </li>
+        <li>
+          <b>Altre proprietà:</b> <span class="k">Published</span> (data) e
+          <span class="k">Author</span> compaiono in cima alla pagina;
+          <span class="k">Description</span> è la descrizione nelle anteprime
+          dei link.
+        </li>
+      </ul>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/cartelle.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s21"><span class="n">21</span>Sottopagine nascoste 🙈</h2>
+      <p>
+        Un callout con icona 🙈 (o 🙈 all’inizio della prima riga) e le
+        sottopagine <b>dentro</b>. Sul sito il callout non si vede: le pagine si
+        aprono da un link, dal menu <span class="mk">🖱️</span>, da una riga 🛍️ o
+        da una notifica. Restano pubbliche: non metterci contenuti riservati.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>🙈 Pagine nascoste</pre>
+    </section>
+    <div class="gruppo">Riquadri</div>
+
+    <section class="cap">
+      <h2 id="s22"><span class="n">22</span>Avviso</h2>
+      <p>
+        Un <span class="k">/callout</span> con qualsiasi colore, tranne lo
+        sfondo giallo.
+      </p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/avviso.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s23"><span class="n">23</span>Nastro giallo</h2>
+      <p>
+        Un <span class="k">/callout</span> con ⋮⋮ → Colore →
+        <b>Sfondo giallo</b>. Una riga breve.
+      </p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/nastro.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s24"><span class="n">24</span>Pulsante</h2>
+      <div class="lab">In Notion</div>
+      <pre>/pulsante</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/pulsante.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <div class="gruppo">Foto, video e file</div>
+
+    <section class="cap">
+      <h2 id="s25"><span class="n">25</span>Foto singola</h2>
+      <p>
+        Proporzioni e larghezza sono quelle che dai in Notion (trascina i
+        bordi). Per un formato preciso ritaglia prima di caricare.
+      </p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 62%">
+          <img src="img/guida/foto.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s26"><span class="n">26</span>Video e audio</h2>
+      <p>Incolla il link → <b>Incorpora</b>.</p>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 62%">
+          <img src="img/guida/video.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s27"><span class="n">27</span>File da scaricare</h2>
+      <p>Il nome in Notion è il nome del file scaricato.</p>
+      <div class="lab">In Notion</div>
+      <pre>/file</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/file.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s28"><span class="n">28</span>Galleria a scorrimento 🖼️</h2>
+      <ol>
+        <li>
+          Crea un callout con icona 🖼️, oppure scrivi 🖼️ o
+          <span class="k">Galleria</span> da solo sulla prima riga.
+        </li>
+        <li>
+          Trascina foto e video <b>dentro</b> il callout, senza paragrafi in
+          mezzo.
+        </li>
+        <li>
+          L’ordine dall’alto in basso diventa da sinistra a destra. La larghezza
+          data in Notion non conta.
+        </li>
+      </ol>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 75%">
+          <img src="img/guida/galleria.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s29"><span class="n">29</span>Galleria a finestra classica 🗂️</h2>
+      <ol>
+        <li>
+          Crea un callout con icona 🗂️, oppure con 🗂️ all’inizio della prima
+          riga.
+        </li>
+        <li>Il testo dopo il segno è il titolo della finestra.</li>
+        <li>
+          Trascina foto e video dentro. Rinomina i file prima di caricarli: il
+          nome si vede.
+        </li>
+      </ol>
+      <div class="lab">In Notion</div>
+      <pre>🗂️ Concerti 2024</pre>
+      <p class="keep">
+        Didascalia facoltativa, testo semplice oppure a campi (al posto del
+        primo si vede il nome del file):
+      </p>
+      <pre>Titolo | Categoria | Anno | Descrizione</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 62%">
+          <img src="img/guida/finestra-classica.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s30">
+        <span class="n">30</span>Galleria a finestra ritoccata 🗃️
+      </h2>
+      <p>
+        Come la classica, con il segno 🗃️: angoli morbidi, testi più grandi e
+        barra gialla.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>🗃️ Concerti 2024</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 62%">
+          <img src="img/guida/finestra-ritoccata.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s31"><span class="n">31</span>Scaricare dalle gallerie ⬇️</h2>
+      <p>
+        ⬇️ sulla prima riga della galleria. Con 🖼️ come icona basta
+        <span class="k">⬇️</span>.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>
+🖼️ ⬇️
+🗂️ Concerti 2024 ⬇️
+🗃️ Concerti 2024 ⬇️</pre>
+      <p>
+        Nelle finestre compare il pulsante <b>Scarica</b> (si vede nei due
+        capitoli precedenti), nella striscia un pulsante tondo su ogni foto.
+      </p>
+    </section>
+    <div class="gruppo">Elementi speciali</div>
+
+    <section class="cap">
+      <h2 id="s32">
+        <span class="n">32</span>Menu tasto destro <span class="mk">🖱️</span>
+      </h2>
+      <ol>
+        <li>
+          Inserisci la foto e scrivi <span class="mk">🖱️</span> all’inizio della
+          didascalia.
+        </li>
+        <li>
+          Posizione facoltativa in percentuale, da sinistra e dall’alto. Senza
+          numeri il menu sta al centro.
+        </li>
+        <li>Il testo che segue resta come didascalia.</li>
+        <li>
+          <b>Subito sotto</b>, senza righe vuote, metti il database (per
+          riusarne uno: <span class="k">/vista collegata</span>). Ogni pagina è
+          una voce.
+        </li>
+      </ol>
+      <div class="lab">In Notion</div>
+      <pre><span class="mk">🖱️</span> 60 25</pre>
+      <ul>
+        <li>
+          In alternativa: un callout con icona <span class="mk">🖱️</span> e
+          dentro foto e database, oppure <span class="mk">🖱️</span> all’inizio
+          del nome del database.
+        </li>
+        <li>
+          <b>Linea di separazione:</b> una riga del database con titolo
+          <span class="k">---</span>.
+        </li>
+        <li>
+          <b>Testo grigio a destra:</b> rendi visibile una proprietà nella vista
+          Lista.
+        </li>
+        <li><b>Gruppi:</b> raggruppa il database in Notion.</li>
+      </ul>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 36%">
+          <img src="img/guida/menu.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s33"><span class="n">33</span>Notifiche macOS 🔔</h2>
+      <p>
+        Un callout. Prima riga: scritta piccola e titolo grande. Poi una
+        notifica per riga; <span class="k">quando</span> e
+        <span class="k">testo</span> sono facoltativi.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>
+🔔 Next event | Tour List
+🎸 Titolo | quando | testo
+// Tour passati
+🎹 Titolo | quando | testo</pre>
+      <ul>
+        <li>
+          <b>Cliccabile:</b> metti nella riga un link o la menzione
+          <span class="k">@</span> di una pagina.
+        </li>
+        <li>
+          <b>Divisorio:</b> <span class="k">// Testo</span>, oppure un titolo di
+          Notion.
+        </li>
+        <li><b>Sfondo:</b> una foto dentro il callout, meglio verticale.</li>
+      </ul>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 36%">
+          <img src="img/guida/notifiche.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s34"><span class="n">34</span>Notifiche iPhone 🔒</h2>
+      <p>Come le notifiche macOS, con il segno 🔒.</p>
+      <div class="lab">In Notion</div>
+      <pre>
+🔒 Next event | 12 dic
+🎸 Titolo | quando | testo</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 50%">
+          <img src="img/guida/iphone.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s35">
+        <span class="n">35</span>Icone delle notifiche, a riempimento 🔳
+      </h2>
+      <p>
+        L’icona è l’emoji a inizio riga, anche personalizzata. Di base
+        l’immagine personalizzata sta al centro della tessera bianca, con un
+        margine.
+      </p>
+      <p>
+        Con 🔳 accanto all’icona, prima o dopo, l’immagine
+        <b>riempie tutta la tessera</b>: per i loghi con il loro colore di
+        sfondo. Usa un’immagine quadrata: se non lo è, i lati in più vengono
+        tagliati. Con le emoji normali 🔳 non ha effetto.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>
+:icona: Titolo | quando | testo
+:icona: 🔳 Titolo | quando | testo</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 80%">
+          <img src="img/guida/riempi.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s36"><span class="n">36</span>Anteprima di un link 👁️</h2>
+      <p>
+        Incolla il link → <b>Crea segnalibro</b>. Con 👁️ o senza segno, la
+        didascalia sostituisce la descrizione automatica: solo testo semplice,
+        fino a 5 righe.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>👁️ Durata: 1:12</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 45%">
+          <img src="img/guida/anteprima.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s37"><span class="n">37</span>Merch, riga App Store 🛍️</h2>
+      <p>
+        Un segnalibro con 🛍️ all’inizio della didascalia. I campi sono tutti
+        facoltativi.
+      </p>
+      <div class="lab">In Notion</div>
+      <pre>🛍️ Nome | Sottotitolo | Testo del pulsante | Nota</pre>
+      <ul>
+        <li>
+          Nome e sottotitolo vanno a capo da soli o con
+          <span class="k">Maiusc</span> + <span class="k">Invio</span>; la nota
+          solo con <span class="k">Maiusc</span> + <span class="k">Invio</span>.
+        </li>
+        <li>
+          <b>Icona:</b> un’immagine subito sopra il segnalibro, senza righe
+          vuote. Quadrata, almeno 512 × 512 px.
+        </li>
+      </ul>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/merch.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <section class="cap">
+      <h2 id="s38"><span class="n">38</span>Televisore YouTube 📺</h2>
+      <ul>
+        <li>
+          <b>Più video:</b> un callout con icona 📺 (o 📺 a inizio prima riga) e
+          dentro i link. Ogni link è un canale, fino a 10.
+        </li>
+        <li>
+          <b>Un solo video:</b> 📺 all’inizio della didascalia del segnalibro o
+          del video. Con 👁️ diventa Anteprima.
+        </li>
+        <li>
+          <b>Riquadro blu:</b> il testo dopo il segno. Con più canali c’è il
+          numero del canale.
+        </li>
+        <li>
+          <b>Punto di partenza:</b> in fondo al link
+          <span class="k">?t=90</span> o <span class="k">?t=1m30s</span> (<span
+            class="k"
+            >&amp;t=90</span
+          >
+          se il link ha già un <span class="k">?</span>).
+        </li>
+      </ul>
+      <div class="lab">In Notion</div>
+      <pre>📺 2.5</pre>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 62%">
+          <img src="img/guida/tv.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+    <h1 class="part">Parte B · Parametri nel codice</h1>
+
+    <section class="">
+      <h2 id="s39"><span class="n">39</span>Come si cambia un parametro</h2>
+      <ol>
+        <li>
+          Apri la cartella del sito in Visual Studio Code, poi il file indicato.
+        </li>
+        <li>
+          <span class="k">Cmd</span> + <span class="k">F</span>, incolla il
+          testo della colonna «Cerca»: nel file compare una volta sola.
+        </li>
+        <li>
+          Cambia <b>solo il numero</b> (o il colore) e salva. I valori scritti
+          qui sono quelli attuali: per tornare indietro rimetti questi.
+        </li>
+        <li>
+          Per vedere il risultato: nel Terminale, dalla cartella del sito,
+          <span class="k">npx pnpm dev</span>, poi apri
+          <span class="k">localhost:3000</span>.
+        </li>
+      </ol>
+      <table class="">
+        <thead>
+          <tr>
+            <th>Unità</th>
+            <th>Significato</th>
+          </tr>
+        </thead>
+        <tr>
+          <td><span class="k">px</span></td>
+          <td>Misura fissa</td>
+        </tr>
+        <tr>
+          <td><span class="k">em</span></td>
+          <td>In proporzione alla scritta: 0.5em = metà</td>
+        </tr>
+        <tr>
+          <td><span class="k">vw</span> <span class="k">vh</span></td>
+          <td>Percentuale della larghezza o altezza della finestra</td>
+        </tr>
+        <tr>
+          <td><span class="k">clamp(a, b, c)</span></td>
+          <td>Minimo, misura variabile, massimo</td>
+        </tr>
+        <tr>
+          <td><span class="k">rgba(r, g, b, x)</span></td>
+          <td>x è l’opacità: 0 invisibile, 1 piena</td>
+        </tr>
+      </table>
+    </section>
+    <section class="">
+      <h2 id="s40"><span class="n">40</span>Testo, colori e barre</h2>
+      <figure>
+        <img src="img/guida/barra.jpg" alt="Barra in alto" /><img
+          src="img/guida/striscia.jpg"
+          alt="Striscia in basso"
+        />
+        <figcaption>Barra in alto e striscia in basso</figcaption>
+      </figure>
+      <h3>File <span class="k">styles/global.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Grandezza del testo</td>
+          <td><span class="k">--g-text-size: 17.6px</span></td>
+          <td>Paragrafi, elenchi, callout, toggle</td>
+        </tr>
+        <tr>
+          <td>Larghezza della pagina</td>
+          <td><span class="k">--notion-max-width: 900px</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>Giallo del sito</td>
+          <td>
+            <i class="col" style="background: #ffd83a"></i
+            ><span class="k">--g-yellow: #ffd83a</span>
+          </td>
+          <td>Colore</td>
+        </tr>
+        <tr>
+          <td>Rosso</td>
+          <td>
+            <i class="col" style="background: #b3121c"></i
+            ><span class="k">--g-red: #b3121c</span>
+          </td>
+          <td>Colore</td>
+        </tr>
+        <tr>
+          <td>Verde</td>
+          <td>
+            <i class="col" style="background: #3a9b5c"></i
+            ><span class="k">--g-green: #3a9b5c</span>
+          </td>
+          <td>Colore</td>
+        </tr>
+        <tr>
+          <td>Arancio</td>
+          <td>
+            <i class="col" style="background: #ee6a1f"></i
+            ><span class="k">--g-orange: #ee6a1f</span>
+          </td>
+          <td>Colore</td>
+        </tr>
+        <tr>
+          <td>Blu</td>
+          <td>
+            <i class="col" style="background: #1428c8"></i
+            ><span class="k">--g-blue: #1428c8</span>
+          </td>
+          <td>Colore</td>
+        </tr>
+        <tr>
+          <td>Icone in alto</td>
+          <td><span class="k">--g-nav-color: rgba(</span></td>
+          <td>I quattro numeri sotto: l’ultimo è l’opacità</td>
+        </tr>
+        <tr>
+          <td>Striscia in basso, altezza</td>
+          <td><span class="k">--strip-h: 28px</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>Striscia, altezza</td>
+          <td><span class="k">--strip-h: 18.9px</span></td>
+          <td>Telefono</td>
+        </tr>
+        <tr>
+          <td>Striscia, spazio lettere</td>
+          <td><span class="k">--strip-track: 0.4em</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>Striscia, spazio lettere</td>
+          <td><span class="k">--strip-track: 0.28em</span></td>
+          <td>Telefono</td>
+        </tr>
+        <tr>
+          <td>Striscia, testo</td>
+          <td><span class="k">font-size: 8.4px</span></td>
+          <td>Telefono</td>
+        </tr>
+      </table>
+    </section>
+    <section class="">
+      <h2 id="s41">
+        <span class="n">41</span>Titolo, sottotitolo, tempo di lettura
+      </h2>
+      <h3>File <span class="k">styles/global.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Titolo sottopagine</td>
+          <td><span class="k">font-size: 40px</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>Titolo sottopagine</td>
+          <td><span class="k">font-size: 30.4px</span></td>
+          <td>Telefono</td>
+        </tr>
+        <tr>
+          <td>Titolo home</td>
+          <td><span class="k">clamp(35.2px, 8vw, 80px)</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>Titolo home</td>
+          <td><span class="k">clamp(28.8px, 9vw, 41.6px)</span></td>
+          <td>Telefono</td>
+        </tr>
+        <tr>
+          <td>Sottotitolo, distanza</td>
+          <td><span class="k">--g-subtitle-gap: 0.1em</span></td>
+          <td>0 = attaccato; anche negativo</td>
+        </tr>
+        <tr>
+          <td>Sottotitolo, grandezza</td>
+          <td><span class="k">--g-subtitle-size: 22px</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>Sottotitolo, grandezza</td>
+          <td><span class="k">--g-subtitle-size: 18px</span></td>
+          <td>Telefono</td>
+        </tr>
+        <tr>
+          <td>Sottotitolo, opacità</td>
+          <td><span class="k">opacity: 0.85; /* 1 = pieno</span></td>
+          <td>Da 0 a 1</td>
+        </tr>
+        <tr>
+          <td>Freccia, spazio</td>
+          <td><span class="k">margin-right: 0.6em</span></td>
+          <td>Anche cartelle e toggle. Cambia poi anche la riga sotto</td>
+        </tr>
+        <tr>
+          <td>Freccia, rientro righe</td>
+          <td><span class="k">--g-arrow-room: 1.03em</span></td>
+          <td>Sempre 0.43em + lo spazio della freccia</td>
+        </tr>
+        <tr>
+          <td>Tempo di lettura</td>
+          <td><span class="k">font-size: 12px</span></td>
+          <td>Grandezza</td>
+        </tr>
+        <tr>
+          <td>Tempo di lettura</td>
+          <td><span class="k">color: rgba(255, 255, 255, 0.72)</span></td>
+          <td>Ultimo numero: opacità</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">lib/notion.ts</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Parole al minuto</td>
+          <td><span class="k">wordsPerMinute = 200</span></td>
+          <td>Più alto = tempo più breve</td>
+        </tr>
+        <tr>
+          <td>Secondi per foto</td>
+          <td><span class="k">Math.max(3, 12 - i)</span></td>
+          <td>3 = minimo, 12 = prima foto</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">lib/title-lines.ts</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Limiti di 🔠</td>
+          <td><span class="k">Math.min(300, Math.max(30</span></td>
+          <td>300 = massimo %, 30 = minimo %</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">lib/page-metadata.ts</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Separatore nella scheda</td>
+          <td><span class="k">${title} ${subtitle}</span></td>
+          <td>Lo spazio fra i due: per esempio <span class="k"> · </span></td>
+        </tr>
+      </table>
+    </section>
+    <section class="">
+      <h2 id="s42"><span class="n">42</span>Foto singole e gallerie</h2>
+      <h3>File <span class="k">styles/global.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Foto, angoli</td>
+          <td><span class="k">--g-single-radius: 14px</span></td>
+          <td>Anche notifiche e televisore</td>
+        </tr>
+        <tr>
+          <td>Foto, alone</td>
+          <td><span class="k">--g-single-glow: 0.55</span></td>
+          <td>0 = spento, 1 = pieno</td>
+        </tr>
+        <tr>
+          <td>Foto, sfumatura alone</td>
+          <td><span class="k">--g-single-glow-blur: 24px</span></td>
+          <td>Più alto = più diffuso</td>
+        </tr>
+        <tr>
+          <td>Foto, filo di luce</td>
+          <td>
+            <span class="k">--g-single-edge: rgba(255, 255, 255, 0.22)</span>
+          </td>
+          <td>Ultimo numero: opacità</td>
+        </tr>
+        <tr>
+          <td>Foto, sporgenza alone</td>
+          <td>
+            <span class="k"
+              >inset: -1% -1% calc(var(--g-caption-h, 0px) - 3.5%) -1%</span
+            >
+          </td>
+          <td>Sopra, destra, sotto (solo 3.5%), sinistra</td>
+        </tr>
+        <tr>
+          <td>🖼️ Altezza</td>
+          <td>
+            <span class="k">--g-gallery-h: clamp(220px, 46vh, 440px)</span>
+          </td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>🖼️ Altezza</td>
+          <td>
+            <span class="k">--g-gallery-h: clamp(200px, 58vw, 340px)</span>
+          </td>
+          <td>Telefono</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">components/Scrapbook.module.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>🗃️ Angoli</td>
+          <td><span class="k">--sb-radius: 6px</span></td>
+          <td>0 = vivi</td>
+        </tr>
+        <tr>
+          <td>🗂️ 🗃️ Altezza area foto</td>
+          <td>
+            <span class="k">--sb-stage-h: clamp(260px, 58vh, 600px)</span>
+          </td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>🗂️ 🗃️ Altezza area foto</td>
+          <td>
+            <span class="k">--sb-stage-h: clamp(220px, 78vw, 420px)</span>
+          </td>
+          <td>Telefono</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">components/Scrapbook.tsx</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>🗂️ 🗃️ Sensibilità gesto</td>
+          <td><span class="k">const threshold = 24</span></td>
+          <td>Più basso = più reattivo</td>
+        </tr>
+      </table>
+    </section>
+    <section class="">
+      <h2 id="s43">
+        <span class="n">43</span>Menu, notifiche, link e televisore
+      </h2>
+      <h3>File <span class="k">styles/global.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td><span class="mk">🖱️</span> Grandezza</td>
+          <td><span class="k">--menu-k: 0.85</span></td>
+          <td>Scala tutto il menu</td>
+        </tr>
+        <tr>
+          <td><span class="mk">🖱️</span> Sfondo</td>
+          <td><span class="k">--menu-bg: rgba(40, 40, 42, 0.7)</span></td>
+          <td>Ultimo numero: opacità</td>
+        </tr>
+        <tr>
+          <td>👁️ Opacità giallo</td>
+          <td><span class="k">--lk-alpha: 82%</span></td>
+          <td>A riposo</td>
+        </tr>
+        <tr>
+          <td>👁️ Opacità giallo</td>
+          <td><span class="k">--lk-alpha-hover: 100%</span></td>
+          <td>Al passaggio del mouse</td>
+        </tr>
+        <tr>
+          <td>Indice a due righe</td>
+          <td><span class="k">height: 58px</span></td>
+          <td>Altezza voce, telefono</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">components/LockScreen.module.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>🔔 Proporzioni</td>
+          <td><span class="k">aspect-ratio: 9 / 16;</span></td>
+          <td>Larghezza / altezza</td>
+        </tr>
+        <tr>
+          <td>🔔 Vetro</td>
+          <td><span class="k">rgba(44, 44, 50, 0.55)</span></td>
+          <td>Ultimo numero: opacità</td>
+        </tr>
+        <tr>
+          <td>🔒 Larghezza</td>
+          <td><span class="k">--lock-w: min(100%, 380px)</span></td>
+          <td>380px = larghezza massima</td>
+        </tr>
+        <tr>
+          <td>🔒 Proporzioni</td>
+          <td><span class="k">aspect-ratio: 9 / 18.5</span></td>
+          <td>Secondo numero più basso = più corto</td>
+        </tr>
+        <tr>
+          <td>🔒 Vetro</td>
+          <td><span class="k">border-radius: 22px</span></td>
+          <td>
+            Riga sotto, <span class="k">background</span>: l’ultimo numero
+            (0.42) è l’opacità
+          </td>
+        </tr>
+        <tr>
+          <td>Icona nella tessera</td>
+          <td><span class="k">.appIconImage {</span></td>
+          <td>
+            Nel blocco: <span class="k">width</span> e
+            <span class="k">height</span> al 68%, uguali fra loro
+          </td>
+        </tr>
+      </table>
+      <h3>File <span class="k">components/AppRow.module.css</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>🛍️ Icona</td>
+          <td><span class="k">--app-icon: 64px</span></td>
+          <td>Computer</td>
+        </tr>
+        <tr>
+          <td>🛍️ Icona</td>
+          <td><span class="k">--app-icon: 54px</span></td>
+          <td>Telefono</td>
+        </tr>
+        <tr>
+          <td>🛍️ Fondo pulsante</td>
+          <td><span class="k">background: #f2f2f7</span></td>
+          <td>Colore</td>
+        </tr>
+        <tr>
+          <td>🛍️ Testo pulsante</td>
+          <td><span class="k">color: var(--g-blue, #1428c8)</span></td>
+          <td>Colore</td>
+        </tr>
+      </table>
+      <h3>File <span class="k">components/Television.tsx</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>📺 Passo del volume</td>
+          <td><span class="k">const volumeStep = 10</span></td>
+          <td>Su 100</td>
+        </tr>
+        <tr>
+          <td>📺 Sensibilità gesto</td>
+          <td><span class="k">const threshold = 24</span></td>
+          <td>Più basso = più reattivo</td>
+        </tr>
+      </table>
+    </section>
+    <section class="">
+      <h2 id="s44"><span class="n">44</span>Impostazioni del sito</h2>
+      <h3>File <span class="k">site.config.ts</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Nome del sito</td>
+          <td>
+            <span class="k">name: 'Romeo Gabriele | Studio Garaggio'</span>
+          </td>
+          <td>Testo fra apici</td>
+        </tr>
+        <tr>
+          <td>Descrizione</td>
+          <td><span class="k">description: 'garaggio website'</span></td>
+          <td>Compare nelle anteprime dei link</td>
+        </tr>
+        <tr>
+          <td>Link in alto</td>
+          <td><span class="k">navigationLinks: [</span></td>
+          <td>
+            Nell’elenco: <span class="k">title</span>,
+            <span class="k">url</span>, <span class="k">icon</span>
+          </td>
+        </tr>
+        <tr>
+          <td>Pagina del carrello</td>
+          <td><span class="k">'/merch': '</span></td>
+          <td>
+            ID della pagina Notion. Cambia anche
+            <span class="k">pageId</span> in «Merch now!»
+          </td>
+        </tr>
+      </table>
+    </section>
+  </body>
+</html>

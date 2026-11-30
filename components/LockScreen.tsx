@@ -18,6 +18,7 @@ const isInternal = (href: string) => href.startsWith('/')
 function Notification({
   icon,
   iconImage,
+  iconFill,
   title,
   when,
   body,
@@ -29,6 +30,7 @@ function Notification({
         {iconImage ? (
           <img
             className={styles.appIconImage}
+            data-fill={iconFill || undefined}
             src={iconImage}
             alt=''
             draggable={false}

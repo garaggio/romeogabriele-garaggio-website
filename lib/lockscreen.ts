@@ -14,6 +14,8 @@ export interface LockNotification {
   icon?: string
   /** emoji personalizzata del workspace all'inizio della riga (immagine) */
   iconImage?: string
+  /** 🔳: l'immagine riempie tutta la tessera */
+  iconFill?: boolean
   title: string
   /** es. "ora", "sab 21:00" */
   when?: string
@@ -62,6 +64,7 @@ export function getLockScreens(
         divider: n.divider || undefined,
         icon: n.icon,
         iconImage: n.iconImage,
+        iconFill: n.iconFill || undefined,
         title: n.title,
         when: n.when,
         body: n.body,

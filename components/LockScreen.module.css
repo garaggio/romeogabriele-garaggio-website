@@ -232,6 +232,9 @@ a.notif:focus-visible {
 /* icona dell'app: tessera bianca con l'emoji della riga */
 .appIcon {
   display: grid;
+  /* riga e colonna grandi quanto la tessera: con la misura automatica
+     un'icona più alta che larga allungava la riga e usciva in basso */
+  grid-template: 100% / 100%;
   place-items: center;
   width: 38px;
   height: 38px;

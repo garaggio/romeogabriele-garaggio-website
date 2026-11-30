@@ -242,6 +242,60 @@ body .notion-app {
   vertical-align: -0.05em;
 }
 
+/* data accanto ai titoli 📅 (lib/heading-dates.ts): colonna a destra come
+   "Data di modifica" nel Finder, con la linea sottile. Larghezza uguale per
+   tutti i titoli, così le date restano incolonnate. */
+:root {
+  --g-date-w: 150px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --g-date-w: 98px;
+  }
+}
+
+.notion-h:has(.g-date),
+.notion-toggle > summary:has(> .g-date) {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  padding-right: calc(var(--g-date-w) + 12px);
+}
+
+.notion-h:has(.g-date) {
+  display: block;
+}
+
+.g-date {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: var(--g-date-w);
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+@media (max-width: 640px) {
+  .g-date {
+    padding-left: 9px;
+    font-size: 0.75rem;
+  }
+}
+
 /* tempo di lettura 📖 (components/CustomBlock.tsx): subito sotto il titolo,
    piccolo e spaziato come le scritte delle cartelle, appena trasparente */
 .g-reading-time {

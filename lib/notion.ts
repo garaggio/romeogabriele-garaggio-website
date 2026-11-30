@@ -20,6 +20,7 @@ import {
 import { getTweetsMap } from './get-tweets'
 import { resolveMenuLink } from './menu-links'
 import { notion } from './notion-api'
+import { markHeadingDates } from './heading-dates'
 import { getPreviewImageMap } from './preview-images'
 import { youtubeIdFrom, youtubeStartFrom } from './television'
 import {
@@ -105,6 +106,9 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
 
   // titoli con ➡️: a capo con una nuova freccia (lib/title-lines.ts)
   splitPageTitles(recordMap)
+
+  // date accanto ai titoli (📅)
+  markHeadingDates(recordMap)
 
   await resolveCustomEmojis(recordMap)
 

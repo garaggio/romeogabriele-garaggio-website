@@ -25,6 +25,7 @@ import { useSearchParam } from 'react-use'
 import type * as types from '@/lib/types'
 import * as config from '@/lib/config'
 import { getAppRows } from '@/lib/appstore'
+import { headingDatePrefix } from '@/lib/heading-dates'
 import { getLockScreens } from '@/lib/lockscreen'
 import { mapImageUrl } from '@/lib/map-image-url'
 import { mapPageUrl } from '@/lib/map-page-url'
@@ -206,13 +207,21 @@ const CodeOrCustom = (props: any) =>
     <Code {...props} />
   )
 
+// formule: quelle con il nostro prefisso sono le date dei titoli 📅
+const EquationOrDate = (props: any) =>
+  props.math?.startsWith(headingDatePrefix) ? (
+    <span className='g-date'>{props.math.slice(headingDatePrefix.length)}</span>
+  ) : (
+    <Equation {...props} />
+  )
+
 const notionRendererComponents: Partial<NotionComponents> = {
   nextImage: Image,
   nextLink: Link,
   PageLink,
   Code: CodeOrCustom,
   Collection,
-  Equation,
+  Equation: EquationOrDate,
   Pdf,
   Modal,
   Tweet,

@@ -3,8 +3,8 @@ import 'server-only'
 import { notFound } from 'next/navigation'
 
 import type { PageProps } from '@/lib/types'
-import { author } from '@/lib/config'
 import { getPageMetadataInfo } from '@/lib/page-metadata'
+import { getStructuredData } from '@/lib/seo'
 
 import { NotionPage } from './NotionPage'
 
@@ -15,24 +15,18 @@ export function NotionPageRoute({ pageProps }: { pageProps: PageProps }) {
     notFound()
   }
 
-  const { canonicalPageUrl, description, isBlogPost, socialImageUrl, title } =
+  const { canonicalPageUrl, searchDescription, isHome, isListed, title } =
     getPageMetadataInfo(pageProps)
-  const jsonLd = isBlogPost
-    ? JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        '@id': canonicalPageUrl ? `${canonicalPageUrl}#BlogPosting` : undefined,
-        mainEntityOfPage: canonicalPageUrl,
-        url: canonicalPageUrl,
-        headline: title,
-        name: title,
-        description,
-        author: {
-          '@type': 'Person',
-          name: author
-        },
-        image: socialImageUrl
-      }).replaceAll('<', '\\u003c')
+  // dati per Google (lib/seo.ts): non si vedono nella pagina
+  const jsonLd = isListed
+    ? JSON.stringify(
+        getStructuredData({
+          isHome,
+          title,
+          description: searchDescription,
+          url: canonicalPageUrl
+        })
+      ).replaceAll('<', '\\u003c')
     : undefined
 
   return (

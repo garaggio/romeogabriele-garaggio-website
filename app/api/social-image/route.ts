@@ -5,6 +5,7 @@ import sharp from 'sharp'
 import * as config from '@/lib/config'
 import { mapImageUrl } from '@/lib/map-image-url'
 import { notion } from '@/lib/notion-api'
+import { isInSite } from '@/lib/site-tree'
 import {
   defaultSocialImage,
   getSocialImage,
@@ -23,12 +24,13 @@ export async function GET(request: Request) {
     const recordMap = await notion.getPage(pageId)
     const block = getBlockValue(Object.values(recordMap.block)[0])
 
-    // solo pagine del nostro spazio Notion (vedi site.config.ts)
+    // solo pagine del nostro spazio Notion, sotto la home (lib/site-tree.ts)
     if (
       !block ||
       (config.rootNotionSpaceId &&
         block.space_id &&
-        block.space_id !== config.rootNotionSpaceId)
+        block.space_id !== config.rootNotionSpaceId) ||
+      !(await isInSite(block.id, recordMap))
     ) {
       return new Response('Not found', { status: 404 })
     }

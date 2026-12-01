@@ -18,10 +18,11 @@ import {
   navigationStyle
 } from './config'
 import { getTweetsMap } from './get-tweets'
-import { resolveMenuLink } from './menu-links'
+import { firstLink, takeTitleLink } from './menu-links'
 import { notion } from './notion-api'
 import { markHeadingDates } from './heading-dates'
 import { getPreviewImageMap } from './preview-images'
+import { isSecretCallout } from './site-tree'
 import { markSocialImage } from './social-image'
 import { youtubeIdFrom, youtubeStartFrom } from './television'
 import {
@@ -734,50 +735,6 @@ const menuMarker = (text: string) => {
   }
 }
 
-// Link scritto nel nome della voce: "Nome | https://…", oppure un link (Cmd+K)
-// sul nome. Nel menu resta solo il nome, come testo normale: la voce intera
-// apre il link. Notion può salvare l'indirizzo incollato come testo, come link
-// o come menzione di una pagina o di un sito ("lm").
-function takeTitleLink(row: any): string | undefined {
-  const title: any[] = row.properties?.title ?? []
-  const bar = title.findIndex(([text]) => String(text).includes('|'))
-  const linkOf = (segments: any[]) => {
-    const link = firstLink(segments)
-    if (link) return link.url ?? `/${link.pageId}`
-    for (const [, decorations] of segments) {
-      for (const [type, value] of decorations ?? []) {
-        if (type === 'lm' && value?.href) return String(value.href)
-      }
-    }
-    return undefined
-  }
-
-  let name = title
-  let raw: string | undefined
-  if (bar >= 0) {
-    const [text, decorations] = title[bar]
-    const at = String(text).indexOf('|')
-    const withText = (t: string) => (decorations ? [t, decorations] : [t])
-    name = [...title.slice(0, bar), withText(text.slice(0, at).trimEnd())]
-    const rest = [withText(text.slice(at + 1)), ...title.slice(bar + 1)]
-    const written = getTextContent(rest).trim()
-    raw = linkOf(rest) ?? (/\s/.test(written) ? undefined : written)
-  } else {
-    raw = linkOf(title)
-  }
-  if (!raw || !resolveMenuLink(raw, (id) => id)) return undefined
-
-  name = name
-    .filter(([text]) => text && text !== '‣')
-    .map(([text, decorations]) => [
-      text,
-      (decorations ?? []).filter(([type]: any) => type !== 'a')
-    ])
-  if (!getTextContent(name).trim()) return undefined
-  row.properties = { ...row.properties, title: name }
-  return raw
-}
-
 // Proprietà "Link" del database (tipo URL o testo): la voce del menu apre
 // quell'indirizzo invece della sottopagina (lib/menu-links.ts). Nel menu la
 // proprietà non si vede.
@@ -1025,21 +982,6 @@ const lockIcons = ['🔒', '🔐', ...macIcons]
 const leadingEmoji =
   /^(\p{Extended_Pictographic}️?(‍\p{Extended_Pictographic}️?)*)\s*/u
 
-// primo link della riga: indirizzo esterno ("a") o pagina menzionata ("p")
-const firstLink = (title: any[] | undefined) => {
-  for (const segment of title ?? []) {
-    for (const decoration of segment?.[1] ?? []) {
-      if (decoration?.[0] === 'a' && decoration[1]) {
-        return { url: String(decoration[1]) }
-      }
-      if (decoration?.[0] === 'p' && decoration[1]) {
-        return { pageId: String(decoration[1]) }
-      }
-    }
-  }
-  return undefined
-}
-
 function markLockScreens(recordMap: ExtendedRecordMap) {
   const valueOf = (id: string) => blockValue(recordMap, id)
   // emoji personalizzate del workspace (già risolte da resolveCustomEmojis)
@@ -1164,7 +1106,6 @@ function markLockScreens(recordMap: ExtendedRecordMap) {
 // da un elemento grafico che ci porta (menu 🖱️, riga 🛍️, notifica, link).
 // Togliamo il callout dall'elenco dei blocchi della pagina, ma i suoi blocchi
 // restano nei dati: titoli e indirizzi delle pagine menzionate funzionano.
-const secretIcons = ['🙈']
 
 function hideSecretCallouts(recordMap: ExtendedRecordMap) {
   const valueOf = (id: string) => blockValue(recordMap, id)
@@ -1174,16 +1115,7 @@ function hideSecretCallouts(recordMap: ExtendedRecordMap) {
     if (block?.type !== 'callout') continue
 
     const first = block.content?.[0] ? valueOf(block.content[0]) : undefined
-    const lines = [
-      getTextContent(block.properties?.title).trim(),
-      first?.type === 'text'
-        ? getTextContent(first.properties?.title).trim()
-        : ''
-    ]
-    const secret =
-      secretIcons.includes(block.format?.page_icon) ||
-      lines.some((line) => secretIcons.some((i) => line.startsWith(i)))
-    if (!secret) continue
+    if (!isSecretCallout(block, first)) continue
 
     const parent = valueOf(block.parent_id)
     if (parent?.content) {

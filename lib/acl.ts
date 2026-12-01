@@ -1,6 +1,7 @@
 import { getBlockValue } from 'notion-utils'
 
 import type { PageProps } from './types'
+import { getPlace } from './site-tree'
 
 export async function pageAcl({
   site,
@@ -54,4 +55,18 @@ export async function pageAcl({
       }
     }
   }
+
+  // solo le pagine sotto la home (vedi lib/site-tree.ts)
+  const place = await getPlace(rootKey, recordMap)
+  if (!place) {
+    return {
+      error: {
+        statusCode: 404,
+        message: `Notion page "${pageId}" is not under the root page of "${site.domain}".`
+      }
+    }
+  }
+
+  // pagina dentro un callout 🙈: si apre, ma non va su Google
+  return place.hidden ? { hidden: true } : undefined
 }

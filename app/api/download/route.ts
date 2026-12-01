@@ -2,6 +2,7 @@ import { getBlockValue, idToUuid } from 'notion-utils'
 
 import { rootNotionPageId, rootNotionSpaceId } from '@/lib/config'
 import { notion } from '@/lib/notion-api'
+import { isInSite } from '@/lib/site-tree'
 
 // Pulsante "Scarica" dei file caricati in Notion (vedi components/NotionPage.tsx).
 // I link di Notion aprono il file in una scheda e non accettano parametri per
@@ -10,7 +11,7 @@ import { notion } from '@/lib/notion-api'
 //
 // Sicurezza: si scaricano SOLO i file delle pagine Notion di questo sito.
 // Dal link arriva solo il blocco di Notion ("id="): controlliamo che sia
-// dello spazio Notion del sito e chiediamo a Notion l'indirizzo del suo file.
+// dello spazio Notion del sito, sotto la home, e chiediamo a Notion l'indirizzo del suo file.
 // L'indirizzo scritto nel link non viene mai usato. Così nessuno può far
 // scaricare da garaggio.art un file suo (anche dannoso, caricato sul proprio
 // Notion): per Meta, Google e gli antivirus sarebbe un file del sito, e il
@@ -72,6 +73,7 @@ async function siteFileUrl(target: URL): Promise<URL | undefined> {
     if (!space || block?.space_id !== space || !fileBlocks.has(block.type)) {
       return
     }
+    if (!(await isInSite(block.id, chunk.recordMap as any))) return
     const source: string | undefined = block.properties?.source?.[0]?.[0]
     if (!source) return
     const { signedUrls } = await notion.getSignedFileUrls([

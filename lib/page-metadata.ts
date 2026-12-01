@@ -14,12 +14,18 @@ import type { PageProps } from './types'
 import * as config from './config'
 import { getSocialImageUrl } from './get-social-image-url'
 import { getCanonicalPageUrl } from './map-page-url'
+import { isMenuOnlyPage } from './menu-links'
+import { getPageExcerpt } from './seo'
 import { type SocialImage, socialImageSize } from './social-image'
 
 export interface PageMetadataInfo {
   canonicalPageUrl?: string
   description: string
-  isBlogPost: boolean
+  /** descrizione per Google; "description" è quella delle anteprime */
+  searchDescription: string
+  isHome: boolean
+  /** false: pagina che serve solo al menu, non va su Google */
+  isListed: boolean
   socialImageUrl?: string
   title: string
   /** nome della scheda del browser: titolo e sottotitolo 🔠, se c'è */
@@ -29,7 +35,8 @@ export interface PageMetadataInfo {
 export function getPageMetadataInfo({
   site,
   recordMap,
-  pageId
+  pageId,
+  hidden
 }: PageProps): PageMetadataInfo {
   const keys = Object.keys(recordMap?.block || {})
   const block = getBlockValue(recordMap?.block?.[keys[0]!])
@@ -45,15 +52,19 @@ export function getPageMetadataInfo({
     .trim()
   const tabTitle = subtitle ? `${title} ${subtitle}` : title
   const social: SocialImage | undefined = (block as any)?.format?.g_social
-  const description =
+  const isHome =
+    !!pageId && parsePageId(pageId) === parsePageId(config.rootNotionPageId)
+  const ownDescription =
     social?.description ||
     (block &&
       recordMap &&
-      getPageProperty<string>('Description', block, recordMap)) ||
-    site?.description ||
-    config.description
-  const isBlogPost =
-    block?.type === 'page' && block.parent_table === 'collection'
+      getPageProperty<string>('Description', block, recordMap))
+  const description = ownDescription || site?.description || config.description
+  const searchDescription =
+    ownDescription ||
+    (!isHome && recordMap && getPageExcerpt(recordMap)) ||
+    description
+  const isListed = !hidden && !isMenuOnlyPage(block)
   const socialImageUrl =
     getSocialImageUrl(pageId, {
       social,
@@ -70,7 +81,9 @@ export function getPageMetadataInfo({
   return {
     canonicalPageUrl,
     description,
-    isBlogPost,
+    searchDescription,
+    isHome,
+    isListed,
     socialImageUrl,
     title,
     tabTitle
@@ -84,19 +97,25 @@ export function createPageMetadata(pageProps: PageProps): Metadata {
     }
   }
 
-  const { canonicalPageUrl, description, socialImageUrl, title, tabTitle } =
-    getPageMetadataInfo(pageProps)
-  const { site, pageId } = pageProps
+  const {
+    canonicalPageUrl,
+    description,
+    searchDescription,
+    isHome,
+    isListed,
+    socialImageUrl,
+    title,
+    tabTitle
+  } = getPageMetadataInfo(pageProps)
+  const { site } = pageProps
   // anteprima del link: sulla home il nome del sito, altrove il titolo
-  const isHome =
-    pageId && parsePageId(pageId) === parsePageId(config.rootNotionPageId)
   const shareTitle = isHome ? site?.name || config.name : title
 
   return {
     title: tabTitle,
-    description,
+    description: searchDescription,
     robots: {
-      index: true,
+      index: isListed,
       follow: true
     },
     alternates: {

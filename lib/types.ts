@@ -10,6 +10,8 @@ export interface PageError {
 }
 
 export interface PageProps {
+  /** pagina dentro un callout 🙈: non va su Google */
+  hidden?: boolean
   site?: Site
   recordMap?: ExtendedRecordMap
   pageId?: string

@@ -70,7 +70,7 @@ export async function GET() {
       enclosure: socialImageUrl
         ? {
             url: socialImageUrl,
-            type: 'image/png'
+            type: 'image/jpeg'
           }
         : undefined
     })

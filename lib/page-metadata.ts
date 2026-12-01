@@ -1,14 +1,20 @@
 import 'server-only'
 
+import { createHash } from 'node:crypto'
+
 import type { Metadata } from 'next'
-import { type PageBlock } from 'notion-types'
-import { getBlockTitle, getBlockValue, getPageProperty } from 'notion-utils'
+import {
+  getBlockTitle,
+  getBlockValue,
+  getPageProperty,
+  parsePageId
+} from 'notion-utils'
 
 import type { PageProps } from './types'
 import * as config from './config'
 import { getSocialImageUrl } from './get-social-image-url'
-import { mapImageUrl } from './map-image-url'
 import { getCanonicalPageUrl } from './map-page-url'
+import { type SocialImage, socialImageSize } from './social-image'
 
 export interface PageMetadataInfo {
   canonicalPageUrl?: string
@@ -38,7 +44,9 @@ export function getPageMetadataInfo({
     .replaceAll(/\s+/g, ' ')
     .trim()
   const tabTitle = subtitle ? `${title} ${subtitle}` : title
+  const social: SocialImage | undefined = (block as any)?.format?.g_social
   const description =
+    social?.description ||
     (block &&
       recordMap &&
       getPageProperty<string>('Description', block, recordMap)) ||
@@ -46,15 +54,14 @@ export function getPageMetadataInfo({
     config.description
   const isBlogPost =
     block?.type === 'page' && block.parent_table === 'collection'
-  const image = block
-    ? mapImageUrl(
-        getPageProperty<string>('Social Image', block, recordMap!) ||
-          (block as PageBlock).format?.page_cover ||
-          config.defaultPageCover,
-        block
-      )
-    : undefined
-  const socialImageUrl = getSocialImageUrl(pageId) || image || undefined
+  const socialImageUrl =
+    getSocialImageUrl(pageId, {
+      social,
+      version: createHash('sha256')
+        .update(JSON.stringify([social?.blockId, social?.source]))
+        .digest('hex')
+        .slice(0, 8)
+    }) ?? undefined
   const canonicalPageUrl =
     !config.isDev && site && recordMap && pageId
       ? getCanonicalPageUrl(site, recordMap)(pageId)
@@ -79,7 +86,11 @@ export function createPageMetadata(pageProps: PageProps): Metadata {
 
   const { canonicalPageUrl, description, socialImageUrl, title, tabTitle } =
     getPageMetadataInfo(pageProps)
-  const { site } = pageProps
+  const { site, pageId } = pageProps
+  // anteprima del link: sulla home il nome del sito, altrove il titolo
+  const isHome =
+    pageId && parsePageId(pageId) === parsePageId(config.rootNotionPageId)
+  const shareTitle = isHome ? site?.name || config.name : title
 
   return {
     title: tabTitle,
@@ -102,15 +113,17 @@ export function createPageMetadata(pageProps: PageProps): Metadata {
     openGraph: {
       type: 'website',
       siteName: site?.name || config.name,
-      title,
+      title: shareTitle,
       description,
       url: canonicalPageUrl,
-      images: socialImageUrl ? [socialImageUrl] : undefined
+      images: socialImageUrl
+        ? [{ url: socialImageUrl, ...socialImageSize, alt: shareTitle }]
+        : undefined
     },
     twitter: {
       card: socialImageUrl ? 'summary_large_image' : 'summary',
       creator: config.twitter ? `@${config.twitter}` : undefined,
-      title,
+      title: shareTitle,
       description,
       images: socialImageUrl ? [socialImageUrl] : undefined
     },

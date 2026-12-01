@@ -13,13 +13,13 @@ export default siteConfig({
   rootNotionSpaceId: '0140e9fb-28fd-81d0-ac5f-0003f5308a1b',
 
   // basic site info (required)
-  name: 'Romeo Gabriele | Studio Garaggio',
+  name: 'Romeo Gabriele /Garaggio/Studio',
   domain: 'garaggio.art',
   author:
     'Romeo Gabriele; costruito a partire dalla repository GitHub nextjs-notion-starter-kit (MIT) di Travis Fischer',
 
   // open graph metadata (optional)
-  description: 'garaggio website',
+  description: 'Musicista, produzione culturale e gestione progetti sociali',
 
   // default notion icon and cover images for site-wide consistency (optional)
   // page-specific values will override these site-wide defaults

@@ -22,6 +22,7 @@ import { resolveMenuLink } from './menu-links'
 import { notion } from './notion-api'
 import { markHeadingDates } from './heading-dates'
 import { getPreviewImageMap } from './preview-images'
+import { markSocialImage } from './social-image'
 import { youtubeIdFrom, youtubeStartFrom } from './television'
 import {
   applyTitleOptions,
@@ -106,6 +107,9 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
 
   // titoli con ➡️: a capo con una nuova freccia (lib/title-lines.ts)
   splitPageTitles(recordMap)
+
+  // immagine di anteprima (📮): si toglie dalla pagina
+  markSocialImage(recordMap)
 
   // date accanto ai titoli (📅)
   markHeadingDates(recordMap)

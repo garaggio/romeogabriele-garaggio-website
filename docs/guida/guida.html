@@ -276,7 +276,7 @@
   <body>
     <div class="cover">
       <div>Guida Notion<br />Sito Garaggio</div>
-      <p>Formattazioni e parametri · garaggio.art v7.0</p>
+      <p>Formattazioni e parametri · garaggio.art v7.2</p>
     </div>
     <div class="toc">
       <h3>Parte A · Scrivere in Notion</h3>
@@ -425,26 +425,32 @@
         <li>
           <a href="#s41"><b>41</b>Televisore YouTube 📺</a>
         </li>
+        <li>
+          <a href="#s42"><b>42</b>Frasi della barra in fondo 💬</a>
+        </li>
+        <li>
+          <a href="#s43"><b>43</b>Niente /embed e pagina Privacy</a>
+        </li>
       </ul>
       <h3>Parte B · Parametri nel codice</h3>
       <ul>
         <li>
-          <a href="#s42"><b>42</b>Come si cambia un parametro</a>
+          <a href="#s44"><b>44</b>Come si cambia un parametro</a>
         </li>
         <li>
-          <a href="#s43"><b>43</b>Testo, colori e barre</a>
+          <a href="#s45"><b>45</b>Testo, colori e barre</a>
         </li>
         <li>
-          <a href="#s44"><b>44</b>Titolo, sottotitolo, tempo di lettura</a>
+          <a href="#s46"><b>46</b>Titolo, sottotitolo, tempo di lettura</a>
         </li>
         <li>
-          <a href="#s45"><b>45</b>Foto singole e gallerie</a>
+          <a href="#s47"><b>47</b>Foto singole e gallerie</a>
         </li>
         <li>
-          <a href="#s46"><b>46</b>Menu, notifiche, link e televisore</a>
+          <a href="#s48"><b>48</b>Menu, notifiche, link e televisore</a>
         </li>
         <li>
-          <a href="#s47"><b>47</b>Impostazioni del sito</a>
+          <a href="#s49"><b>49</b>Impostazioni del sito</a>
         </li>
       </ul>
     </div>
@@ -541,6 +547,12 @@
           <td>Prima riga di un callout</td>
           <td>Sottopagine nascoste, ma su Google</td>
           <td><a href="#s23">23</a></td>
+        </tr>
+        <tr>
+          <td>💬</td>
+          <td>Icona di un callout nella home</td>
+          <td>Frasi della barra in fondo</td>
+          <td><a href="#s42">42</a></td>
         </tr>
         <tr>
           <td>🖼️ 📷 📸 «Galleria»</td>
@@ -1086,10 +1098,23 @@
           stessa scheda.
         </li>
       </ol>
+      <ul>
+        <li>
+          Link a Spotify, YouTube, Instagram o GitHub: il logo compare da solo
+          accanto al testo. Senza nome il pulsante scrive «Ascolta su Spotify»,
+          «Guarda su YouTube», «Apri su Instagram» o «Apri su GitHub».
+        </li>
+      </ul>
       <div class="es">
         <div class="lab">Sul sito</div>
         <figure style="width: 100%">
           <img src="img/guida/pulsante.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+      <div class="es">
+        <div class="lab">Sul sito, link a Spotify</div>
+        <figure style="width: 100%">
+          <img src="img/guida/pulsante-spotify.jpg" alt="Esempio sul sito" />
         </figure>
       </div>
     </section>
@@ -1437,10 +1462,86 @@ Chiamami | tel:+390123456789</pre>
         </figure>
       </div>
     </section>
+    <section class="cap">
+      <h2 id="s42"><span class="n">42</span>Frasi della barra in fondo 💬</h2>
+      <p>
+        Toccando la barra colorata in fondo compare
+        <b>YOUTUYOUTUYOU’</b>, poi a ogni tocco una tua frase, nell’ordine in
+        cui le scrivi. Finite le frasi si ricomincia dal nome. Chi torna sul
+        sito riparte dalla frase dopo l’ultima vista.
+      </p>
+      <ol>
+        <li>
+          Nella <b>home</b>, in un punto qualsiasi, crea un
+          <span class="k">/callout</span> con icona 💬.
+        </li>
+        <li>
+          Dentro scrivi <b>una frase per riga</b>. Vanno bene paragrafi, elenchi
+          e citazioni; anche più righe nello stesso blocco, con
+          <span class="k">Maiusc</span> + <span class="k">Invio</span>.
+        </li>
+        <li>L’ordine delle righe è l’ordine dei tocchi.</li>
+      </ol>
+      <div class="lab">In Notion, nel callout 💬 della home</div>
+      <pre>
+La relazione è il progetto
+Tu suoni, io ascolto — R. G.</pre>
+      <ul>
+        <li>Sul sito il callout non si vede.</li>
+        <li>
+          La barra scrive tutto in maiuscolo. Ogni frase resta 2 secondi, sempre
+          con lo stesso carattere: se è più lunga della barra parte da sinistra
+          e si taglia dove la barra finisce. Sul telefono la barra è più
+          stretta: sotto i 50 caratteri circa la frase si vede intera ovunque.
+        </li>
+        <li>
+          In alternativa all’icona, scrivi 💬 all’inizio della prima riga:
+          quella riga fa da titolo e non compare.
+        </li>
+        <li>Senza callout 💬 la barra mostra solo il nome.</li>
+        <li>Le modifiche arrivano sul sito entro circa un minuto.</li>
+      </ul>
+      <div class="es">
+        <div class="lab">Sul sito</div>
+        <figure style="width: 100%">
+          <img src="img/guida/barra-frasi.jpg" alt="Esempio sul sito" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="cap">
+      <h2 id="s43"><span class="n">43</span>Niente /embed e pagina Privacy</h2>
+      <p>
+        <b>Non usare <span class="k">/embed</span></b> (Incorpora) per Spotify,
+        YouTube o altri lettori: porta cookie. Al suo posto:
+      </p>
+      <ul>
+        <li>
+          brano, disco, profilo → <b>pulsante</b> (cap. <a href="#s27">27</a>)
+        </li>
+        <li>
+          anteprima con immagine → <b>segnalibro</b> (cap.
+          <a href="#s39">39</a>)
+        </li>
+        <li>video → <b>televisore</b> 📺 (cap. <a href="#s41">41</a>)</li>
+      </ul>
+      <h3>Pagina Privacy</h3>
+      <ol>
+        <li>
+          Nel callout 🙈 della home crea una pagina con titolo esatto
+          <b>Privacy e cookie</b>.
+        </li>
+        <li>
+          Se cambi il titolo, cambia anche il parametro nel capitolo
+          <a href="#s49">49</a>.
+        </li>
+      </ol>
+    </section>
+
     <h1 class="part">Parte B · Parametri nel codice</h1>
 
     <section class="">
-      <h2 id="s42"><span class="n">42</span>Come si cambia un parametro</h2>
+      <h2 id="s44"><span class="n">44</span>Come si cambia un parametro</h2>
       <ol>
         <li>
           Apri la cartella del sito in Visual Studio Code, poi il file indicato.
@@ -1489,7 +1590,7 @@ Chiamami | tel:+390123456789</pre>
       </table>
     </section>
     <section class="">
-      <h2 id="s43"><span class="n">43</span>Testo, colori e barre</h2>
+      <h2 id="s45"><span class="n">45</span>Testo, colori e barre</h2>
       <figure>
         <img src="img/guida/barra.jpg" alt="Barra in alto" /><img
           src="img/guida/striscia.jpg"
@@ -1568,7 +1669,7 @@ Chiamami | tel:+390123456789</pre>
         </tr>
         <tr>
           <td>Striscia, altezza</td>
-          <td><span class="k">--strip-h: 18.9px</span></td>
+          <td><span class="k">--strip-h: 19px</span></td>
           <td>Telefono</td>
         </tr>
         <tr>
@@ -1589,8 +1690,8 @@ Chiamami | tel:+390123456789</pre>
       </table>
     </section>
     <section class="">
-      <h2 id="s44">
-        <span class="n">44</span>Titolo, sottotitolo, tempo di lettura
+      <h2 id="s46">
+        <span class="n">46</span>Titolo, sottotitolo, tempo di lettura
       </h2>
       <h3>File <span class="k">styles/global.css</span></h3>
       <table class="par">
@@ -1714,7 +1815,7 @@ Chiamami | tel:+390123456789</pre>
       </table>
     </section>
     <section class="">
-      <h2 id="s45"><span class="n">45</span>Foto singole e gallerie</h2>
+      <h2 id="s47"><span class="n">47</span>Foto singole e gallerie</h2>
       <h3>File <span class="k">styles/global.css</span></h3>
       <table class="par">
         <thead>
@@ -1816,8 +1917,8 @@ Chiamami | tel:+390123456789</pre>
       </table>
     </section>
     <section class="">
-      <h2 id="s46">
-        <span class="n">46</span>Menu, notifiche, link e televisore
+      <h2 id="s48">
+        <span class="n">48</span>Menu, notifiche, link e televisore
       </h2>
       <h3>File <span class="k">styles/global.css</span></h3>
       <table class="par">
@@ -1952,7 +2053,7 @@ Chiamami | tel:+390123456789</pre>
       </table>
     </section>
     <section class="">
-      <h2 id="s47"><span class="n">47</span>Impostazioni del sito</h2>
+      <h2 id="s49"><span class="n">49</span>Impostazioni del sito</h2>
       <h3>File <span class="k">site.config.ts</span></h3>
       <table class="par">
         <thead>
@@ -1992,6 +2093,24 @@ Chiamami | tel:+390123456789</pre>
           <td>
             ID della pagina Notion. Cambia anche
             <span class="k">pageId</span> in «Merch now!»
+          </td>
+        </tr>
+      </table>
+      <h3>File <span class="k">lib/privacy.ts</span></h3>
+      <table class="par">
+        <thead>
+          <tr>
+            <th>Cosa</th>
+            <th>Cerca</th>
+            <th>Come si cambia</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>Indirizzo della pagina Privacy</td>
+          <td><span class="k">privacyPath = '/privacy-e-cookie'</span></td>
+          <td>
+            Il titolo della pagina Notion in minuscolo, con i trattini al posto
+            degli spazi
           </td>
         </tr>
       </table>

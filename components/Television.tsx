@@ -20,10 +20,9 @@ import styles from './Television.module.css'
 // - in basso: la barra sottile per andare avanti e indietro e la fascia
 //   colorata della copertina:  VOL −  VOL +  ▶ play/pausa  ⛶ schermo intero
 // - scorrendo di lato (trackpad o dito) si passa al video precedente o
-//   successivo, un video per gesto, come nel Raccoglitore delle foto. Col
-//   mouse, sopra il video che va, clic e gesti sono del player di YouTube (i
-//   suoi comandi restano attivi); sul telefono un velo trasparente tiene
-//   tocco e scorrimento al televisore
+//   successivo, un video per gesto, come nel Raccoglitore delle foto, in
+//   ogni momento (sopra il video un velo trasparente tiene clic e gesti al
+//   televisore: niente "pagina indietro" del browser)
 // - schermo intero: solo il video, senza l'effetto del televisore
 // Tastiera (televisore selezionato): spazio play/pausa, ← → 5 secondi,
 // ↑ ↓ volume, F schermo intero, Esc per uscire.
@@ -64,14 +63,12 @@ const watchUrl = (video: TelevisionVideo) => {
   return url.toString()
 }
 
-// perché YouTube non fa vedere un video (codici di errore del player)
+// Errore: sempre la stessa scritta (quasi sempre è un ad blocker). Solo un
+// link sbagliato o un video tolto da YouTube hanno la loro
+const errorText = 'YOUTUBE NON RISPONDE · DISATTIVA L’AD BLOCKER'
 const errorReasons = new Map([
   [2, 'LINK DEL VIDEO NON VALIDO'],
-  [5, 'IL BROWSER NON RIESCE A RIPRODURLO'],
-  [100, 'VIDEO PRIVATO O RIMOSSO'],
-  [101, 'INCORPORAMENTO DISATTIVATO SU YOUTUBE'],
-  [150, 'INCORPORAMENTO DISATTIVATO SU YOUTUBE'],
-  [153, 'YOUTUBE NON RICONOSCE IL SITO (ERRORE 153)']
+  [100, 'VIDEO PRIVATO O RIMOSSO']
 ])
 
 // schermo intero vero (Mac, Android, iPad); su iPhone non esiste per gli
@@ -90,12 +87,6 @@ export function Television({ videos, label }: TelevisionProps) {
   >(null)
   // codice dell'ultimo errore di YouTube (per scrivere il motivo)
   const [errorCode, setErrorCode] = React.useState<number | null>(null)
-  // Safari (e ogni browser su iPhone/iPad) fa partire un video di YouTube solo
-  // se il PRIMO tocco è sul player di YouTube, non su un pulsante del sito.
-  // Se il play chiesto dal sito non parte, la copertina lascia passare i clic
-  // al player che sta sotto e si chiede di toccare il video. Dopo il primo
-  // play tutto torna ai comandi del sito.
-  const [needsTap, setNeedsTap] = React.useState(false)
   // cambia a ogni accensione: fa ripartire l'animazione del tubo catodico
   const [powerKey, setPowerKey] = React.useState(0)
 
@@ -125,9 +116,48 @@ export function Television({ videos, label }: TelevisionProps) {
   const fullscreenRef = React.useRef(false)
   const osdTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const audioTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  // dopo il tocco il video deve partire entro 4 secondi (vedi armStall)
+  const stallTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const unlockWindowRef = React.useRef<(() => void) | null>(null)
 
   phaseRef.current = phase
+
+  // "NO SEGNALE" con il motivo; resta finché non si cambia canale. Il
+  // video, se poi partisse, resta fermo
+  const showBlocked = React.useCallback((code: number) => {
+    clearTimeout(audioTimer.current)
+    clearTimeout(stallTimer.current)
+    wantPlayRef.current = false
+    if (readyRef.current) playerRef.current?.pauseVideo()
+    phaseRef.current = 'error'
+    setErrorCode(code)
+    setPhase('error')
+  }, [])
+
+  // video chiesto e non partito: errore
+  const explainStall = React.useCallback(() => {
+    const current = phaseRef.current
+    if (!wantPlayRef.current || current === 'playing' || current === 'paused')
+      return
+    showBlocked(-1)
+  }, [showBlocked])
+
+  // Dopo il tocco il video deve partire entro 4 secondi. Se no (un ad blocker
+  // spesso lo ferma così, senza errori) compare l'errore, e resta.
+  const armStall = React.useCallback(() => {
+    clearTimeout(stallTimer.current)
+    stallTimer.current = setTimeout(() => {
+      if (!wantPlayRef.current) return
+      const current = phaseRef.current
+      if (current === 'playing' || current === 'paused' || current === 'error')
+        return
+      const player = playerRef.current
+      if (readyRef.current && player?.getPlayerState() === PlayerState.playing)
+        return
+      if (current === 'idle') return
+      explainStall()
+    }, 4000)
+  }, [explainStall])
   fullscreenRef.current = fullscreen !== null
   const video = videos[channel] ?? videos[0]!
   const count = Math.min(videos.length, channelSlots)
@@ -154,9 +184,7 @@ export function Television({ videos, label }: TelevisionProps) {
   }, [flash])
 
   // Controllo dopo un play chiesto dal sito: se il video non è partito,
-  // - prima del primo play: il browser (Safari) vuole il primo tocco sul
-  //   player di YouTube. La copertina diventa trasparente ai clic e si chiede
-  //   di toccare il video
+  // - prima del primo play: errore ("NO SEGNALE")
   // - dopo: si riprova senza audio, il tasto VOL + lo riaccende
   const armAudioFallback = React.useCallback(() => {
     clearTimeout(audioTimer.current)
@@ -164,14 +192,14 @@ export function Television({ videos, label }: TelevisionProps) {
       () => {
         const player = playerRef.current
         if (!player || !readyRef.current) return
+        if (phaseRef.current === 'error' || !wantPlayRef.current) return
         const state = player.getPlayerState()
         if (state === PlayerState.playing || state === PlayerState.buffering) {
           return
         }
+        // non parte: l'errore (subito, senza aspettare i 4 secondi)
         if (!activatedRef.current) {
-          setNeedsTap(true)
-          setPhase('idle')
-          flash('TOCCA IL VIDEO ▶')
+          explainStall()
           return
         }
         player.mute()
@@ -181,7 +209,7 @@ export function Television({ videos, label }: TelevisionProps) {
       },
       activatedRef.current ? 3500 : 1500
     )
-  }, [flash])
+  }, [flash, explainStall])
 
   // Il player di YouTube si prepara FERMO quando il televisore sta per
   // comparire, nascosto sotto la copertina catodica: così al clic il "play"
@@ -193,15 +221,23 @@ export function Television({ videos, label }: TelevisionProps) {
     if (playerRef.current || preparingRef.current) return
     preparingRef.current = true
 
+    // YouTube bloccato: si libera tutto (il prossimo play riprova da capo) e,
+    // se si era chiesto il video, compare "NO SEGNALE" con il motivo.
+    // Prima del tocco non si mostra niente
+    const markBlocked = () => {
+      preparingRef.current = false
+      playerRef.current = null
+      readyRef.current = false
+      cuedIdRef.current = null
+      stageRef.current?.replaceChildren()
+      if (wantPlayRef.current) showBlocked(-1)
+    }
+
     let YT
     try {
       YT = await loadYouTubeApi()
     } catch {
-      preparingRef.current = false
-      if (wantPlayRef.current) {
-        setErrorCode(-1)
-        setPhase('error')
-      }
+      markBlocked()
       return
     }
     const stage = stageRef.current
@@ -246,18 +282,39 @@ export function Television({ videos, label }: TelevisionProps) {
     // il comando di YouTube si collega al player quando l'iframe ha finito di
     // caricarsi: prima i suoi messaggi andrebbero a una pagina ancora vuota
     // (avviso "postMessage … does not match the recipient window's origin")
-    await new Promise((resolve) =>
-      iframe.addEventListener('load', resolve, { once: true })
-    )
+    // (al massimo 4 secondi: un blocco pubblicità può fermarlo)
+    const loaded = await new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), 4000)
+      iframe.addEventListener(
+        'load',
+        () => {
+          clearTimeout(timer)
+          resolve(true)
+        },
+        { once: true }
+      )
+    })
     // nel frattempo il televisore può essere sparito (cambio di pagina)
     if (!iframe.isConnected || playerRef.current) {
       preparingRef.current = false
       return
     }
+    if (!loaded) {
+      markBlocked()
+      return
+    }
+
+    // il player deve dirsi pronto entro 4 secondi, altrimenti è bloccato
+    const readyTimer = setTimeout(() => {
+      if (!readyRef.current && stageRef.current?.contains(iframe)) {
+        markBlocked()
+      }
+    }, 4000)
 
     playerRef.current = new YT.Player(iframe, {
       events: {
         onReady: ({ target: player }) => {
+          clearTimeout(readyTimer)
           readyRef.current = true
           player.setVolume(volumeRef.current)
           if (mutedRef.current) player.mute()
@@ -276,12 +333,18 @@ export function Television({ videos, label }: TelevisionProps) {
           armAudioFallback()
         },
         onStateChange: ({ data }) => {
+          // dopo un errore resta l'errore: il video, se partisse in
+          // ritardo, si ferma
+          if (phaseRef.current === 'error') {
+            if (data === PlayerState.playing) playerRef.current?.pauseVideo()
+            return
+          }
           if (data === PlayerState.playing) {
             clearTimeout(audioTimer.current)
+            clearTimeout(stallTimer.current)
             // partito (anche con il tocco diretto sul player di YouTube):
             // da qui in poi i comandi del sito funzionano anche su Safari
             activatedRef.current = true
-            setNeedsTap(false)
             if (!startedRef.current) {
               startedRef.current = true
               setPowerKey((k) => k + 1)
@@ -320,12 +383,12 @@ export function Television({ videos, label }: TelevisionProps) {
           // copertina normale, "NO SEGNALE" compare solo dopo un play
           if (!wantPlayRef.current) return
           clearTimeout(audioTimer.current)
-          setErrorCode(data)
-          setPhase('error')
+          clearTimeout(stallTimer.current)
+          showBlocked(data)
         }
       }
     })
-  }, [videos, armAudioFallback])
+  }, [videos, armAudioFallback, showBlocked])
 
   // play di un canale: chiamata direttamente dal clic (niente attese prima
   // di playVideo, vedi sopra)
@@ -335,8 +398,10 @@ export function Television({ videos, label }: TelevisionProps) {
       if (!target) return
       channelRef.current = index
       wantPlayRef.current = true
+      phaseRef.current = 'loading'
       setErrorCode(null)
       setPhase('loading')
+      armStall()
       // la prima volta il televisore "si accende"; poi cambia solo canale
       if (!startedRef.current) {
         startedRef.current = true
@@ -366,18 +431,19 @@ export function Television({ videos, label }: TelevisionProps) {
       // player non ancora pronto: partirà appena lo è (onReady)
       void preparePlayer()
     },
-    [videos, armAudioFallback, preparePlayer]
+    [videos, armAudioFallback, preparePlayer, armStall]
   )
 
   const togglePlay = React.useCallback(() => {
     const player = playerRef.current
     const current = phaseRef.current
-    if (
-      current === 'idle' ||
-      current === 'error' ||
-      !player ||
-      !readyRef.current
-    ) {
+    // dopo un errore il secondo tocco apre il video su YouTube
+    if (current === 'error') {
+      const target = videos[channelRef.current]
+      if (target) window.open(watchUrl(target), '_blank', 'noopener,noreferrer')
+      return
+    }
+    if (current === 'idle' || !player || !readyRef.current) {
       start(channelRef.current)
       return
     }
@@ -387,7 +453,7 @@ export function Television({ videos, label }: TelevisionProps) {
     } else {
       player.playVideo()
     }
-  }, [start])
+  }, [start, videos])
 
   const changeVolume = React.useCallback(
     (dir: 1 | -1) => {
@@ -797,6 +863,7 @@ export function Television({ videos, label }: TelevisionProps) {
 
   React.useEffect(
     () => () => {
+      clearTimeout(stallTimer.current)
       clearTimeout(osdTimer.current)
       clearTimeout(audioTimer.current)
       unlockWindowRef.current?.()
@@ -846,7 +913,6 @@ export function Television({ videos, label }: TelevisionProps) {
         ref={rootRef}
         className={styles.tv}
         data-phase={phase}
-        data-tap={(needsTap && phase === 'idle') || undefined}
         data-fullscreen={fullscreen ?? undefined}
         tabIndex={0}
         aria-roledescription='televisore'
@@ -872,7 +938,11 @@ export function Television({ videos, label }: TelevisionProps) {
           <div className={styles.screen}>
             {/* ---------- in alto: lucine, canali, GARAGGIO ---------- */}
             <div className={styles.hudTop}>
-              <span className={styles.dots} aria-hidden='true'>
+              <span
+                className={styles.dots}
+                aria-hidden='true'
+                data-g-shake='[aria-roledescription=televisore]'
+              >
                 <i />
                 <i />
                 <i />
@@ -911,11 +981,10 @@ export function Television({ videos, label }: TelevisionProps) {
             <div ref={pictureRef} className={styles.picture}>
               <div ref={stageRef} className={styles.player} />
 
-              {/* sul telefono, mentre il video va o è in pausa: un velo
-                trasparente sopra il player di YouTube. Il tocco mette in pausa
-                o fa ripartire, lo scorrimento laterale cambia video: senza,
-                il gesto finirebbe al player e la pagina si sposterebbe.
-                Col mouse non c'è (CSS): restano i comandi di YouTube */}
+              {/* mentre il video va o è in pausa: un velo trasparente sopra
+                il player di YouTube. Il clic o il tocco mette in pausa o fa
+                ripartire, lo scorrimento laterale cambia canale: senza, il
+                gesto finirebbe al player e il sito non lo vedrebbe */}
               {(phase === 'playing' || phase === 'paused') && (
                 <div
                   className={styles.touchLayer}
@@ -924,11 +993,6 @@ export function Television({ videos, label }: TelevisionProps) {
                 />
               )}
 
-              {/* mentre il video va, sopra non c'è niente del sito: i clic
-                arrivano al player di YouTube e i suoi comandi a schermo
-                restano attivi (titolo, Guarda su YouTube, Altri video,
-                condividi, clic per la pausa). Il televisore segue play e
-                pausa dagli eventi del player */}
               {showCover && (
                 <button
                   type='button'
@@ -952,10 +1016,7 @@ export function Television({ videos, label }: TelevisionProps) {
                   <span className={styles.bandTitle}>
                     <span>
                       {phase === 'error'
-                        ? errorCode === -1
-                          ? 'YOUTUBE NON RAGGIUNGIBILE'
-                          : (errorReasons.get(errorCode ?? 0) ??
-                            `VIDEO NON DISPONIBILE (ERRORE ${errorCode})`)
+                        ? (errorReasons.get(errorCode ?? 0) ?? errorText)
                         : title}
                     </span>
                   </span>

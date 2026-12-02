@@ -59,18 +59,25 @@ export function loadYouTubeApi(): Promise<YouTubeApi> {
       resolve(w.YT)
       return
     }
+    // Un blocco pubblicità può fermare lo script (errore) oppure
+    // sostituirlo con uno vuoto: allora YouTube non risponde mai. Dopo 4
+    // secondi senza risposta si considera bloccato, e si potrà riprovare.
+    const fail = () => {
+      clearTimeout(timer)
+      api = undefined
+      reject(new Error('YouTube non raggiungibile'))
+    }
+    const timer = setTimeout(fail, 4000)
     const previous = w.onYouTubeIframeAPIReady
     w.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timer)
       previous?.()
       resolve(w.YT)
     }
     const script = document.createElement('script')
     script.src = 'https://www.youtube.com/iframe_api'
     script.async = true
-    script.addEventListener('error', () => {
-      api = undefined
-      reject(new Error('YouTube non raggiungibile'))
-    })
+    script.addEventListener('error', fail)
     document.head.append(script)
   })
   return api

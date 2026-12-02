@@ -23,6 +23,7 @@ import { notion } from './notion-api'
 import { markHeadingDates } from './heading-dates'
 import { getPreviewImageMap } from './preview-images'
 import { isSecretCallout } from './site-tree'
+import { getStripPhrases, hideStripPhrases } from './strip-phrases'
 import { markSocialImage } from './social-image'
 import { youtubeIdFrom, youtubeStartFrom } from './television'
 import {
@@ -117,6 +118,9 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
 
   await resolveCustomEmojis(recordMap)
 
+  // nome e link dei pulsanti dentro toggle e colonne
+  await fetchButtonActions(recordMap)
+
   if (isPreviewImageSupportEnabled) {
     const previewImageMap = await getPreviewImageMap(recordMap)
     ;(recordMap as any).preview_images = previewImageMap
@@ -129,6 +133,11 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
   markLockScreens(recordMap)
 
   hideSecretCallouts(recordMap)
+
+  // frasi della striscia in fondo (💬, lib/strip-phrases.ts): si leggono prima
+  // di toglierle dalla pagina
+  ;(recordMap as any).g_strip_phrases = await getStripPhrases(recordMap)
+  hideStripPhrases(recordMap)
 
   // grandezza del titolo e sottotitolo (🔠); prima del tempo di lettura, che
   // così non conta il paragrafo del segno
@@ -222,6 +231,52 @@ function storeBlock(recordMap: ExtendedRecordMap, like: any, value: any) {
 // non sa servire (404). Leggiamo il vero file dell'icona e lo mettiamo al suo posto.
 const customEmojiPrefix = 'notion://custom_emoji/'
 const customEmojiUrls = new Map<string, string>()
+
+// Pulsanti di Notion: nome e azione (es. «Apri URL») stanno in due tabelle a
+// parte, "automation" e "automation_action". Notion le manda solo per i
+// blocchi della prima lettura della pagina: per i pulsanti dentro un toggle
+// (letti dopo) mancano, e il pulsante comparirebbe come «Button» senza link.
+// Qui si leggono quelle mancanti.
+async function fetchButtonActions(recordMap: ExtendedRecordMap) {
+  const map = recordMap as any
+  const read = async (table: string, items: [string, string][]) => {
+    if (!items.length) return
+    try {
+      const res: any = await notion.fetch({
+        endpoint: 'syncRecordValuesMain',
+        body: {
+          requests: items.map(([id, spaceId]) => ({
+            pointer: { table, id, spaceId },
+            version: -1
+          }))
+        }
+      })
+      map[table] = { ...map[table], ...res?.recordMap?.[table] }
+    } catch (err: any) {
+      console.warn(`failed to fetch ${table}`, err.message)
+    }
+  }
+  const value = (entry: any) => entry?.value?.value ?? entry?.value
+
+  const automations = new Map<string, string>()
+  for (const entry of Object.values(recordMap.block)) {
+    const block: any = getBlockValue(entry)
+    const id = block?.type === 'button' && block.format?.automation_id
+    if (id && !value(map.automation?.[id])) automations.set(id, block.space_id)
+  }
+  await read('automation', [...automations])
+
+  const actions = new Map<string, string>()
+  for (const id of automations.keys()) {
+    const automation = value(map.automation?.[id])
+    for (const actionId of automation?.action_ids ?? []) {
+      if (!value(map.automation_action?.[actionId])) {
+        actions.set(actionId, automation.space_id)
+      }
+    }
+  }
+  await read('automation_action', [...actions])
+}
 
 async function resolveCustomEmojis(recordMap: ExtendedRecordMap) {
   // id dell'icona -> id dello spazio Notion (serve per leggerla)

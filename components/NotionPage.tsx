@@ -40,6 +40,8 @@ import { isVideoZoomOpen, openVideoZoom } from '@/lib/video-zoom'
 import { searchNotion } from '@/lib/search-notion'
 import { getTelevisions } from '@/lib/television'
 import { useDarkMode } from '@/lib/use-dark-mode'
+import { ServiceButton } from './ServiceButton'
+import { ShakeDecor } from './ShakeDecor'
 import { Footer } from './Footer'
 import { MenuLinksContext, PageLink } from './MenuLink'
 import { NotionPageHeader } from './NotionPageHeader'
@@ -222,6 +224,7 @@ const notionRendererComponents: Partial<NotionComponents> = {
   Code: CodeOrCustom,
   Collection,
   Equation: EquationOrDate,
+  Button: ServiceButton,
   Pdf,
   Modal,
   Tweet,
@@ -1155,10 +1158,13 @@ export function NotionPage({
             searchNotion={config.isSearchEnabled ? searchNotion : undefined}
             pageAside={pageAside}
             pageTitle={pageTitle}
-            footer={<Footer />}
+            footer={
+              <Footer phrases={(recordMap as any).g_strip_phrases ?? []} />
+            }
           />
         </MenuLinksContext>
       </CustomBlocksContext>
+      <ShakeDecor />
     </>
   )
 }

@@ -11,6 +11,7 @@ import '@/styles/notion.css'
 // global style overrides for prism theme (optional)
 import '@/styles/prism-theme.css'
 
+import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
@@ -92,6 +93,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <Providers>{children}</Providers>
+        {/* Statistiche delle visite di Vercel: senza cookie, si leggono
+            nella scheda Analytics del progetto su vercel.com */}
+        <Analytics />
       </body>
     </html>
   )

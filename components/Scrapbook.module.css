@@ -501,15 +501,6 @@
   font-size: 13px;
 }
 
-/* il quadratino si accende di giallo al passaggio del mouse */
-.modern .closeBox {
-  transition: background-color 0.15s ease;
-}
-
-.modern .titlebar:hover .closeBox {
-  background: var(--sb-accent);
-}
-
 .modern .inspect:focus-visible {
   outline-color: var(--sb-accent);
 }
@@ -635,8 +626,7 @@
   .modern .photo,
   .modern .photo[data-dir],
   .modern .media,
-  .modern .media[data-dir],
-  .modern .closeBox {
+  .modern .media[data-dir] {
     animation: none;
     transition: none;
   }

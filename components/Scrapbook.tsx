@@ -460,7 +460,10 @@ export function Scrapbook({
     >
       {/* barra del titolo a righe, con il quadratino di chiusura */}
       <div className={styles.titlebar} aria-hidden='true'>
-        <span className={styles.closeBox} />
+        <span
+          className={styles.closeBox}
+          data-g-shake='[aria-roledescription=galleria]'
+        />
         <span className={styles.title}>{title}</span>
       </div>
 

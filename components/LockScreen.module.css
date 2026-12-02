@@ -124,6 +124,11 @@
      dito): così ai bordi lo scorrimento passa sempre alla pagina */
   overflow-x: hidden;
   overflow-y: hidden;
+  /* qualche pixel in più ai lati (e altrettanti in meno di margine): le
+     notifiche, quando tremano (components/ShakeDecor.tsx), non vengono
+     tagliate; la loro larghezza non cambia */
+  margin-inline: -6px;
+  padding-inline: 6px;
   /* arrivati in cima o in fondo all'elenco lo scorrimento passa alla
      pagina: nessuno resta bloccato dentro le notifiche */
   overscroll-behavior: auto;
@@ -471,7 +476,8 @@ a.notif:focus-visible {
 .macStack {
   flex: 1 1 0;
   margin-top: 12px;
-  padding: 14px 0 14px;
+  /* solo sopra e sotto: ai lati resta lo spazio per il tremolio (.stack) */
+  padding-block: 14px;
 }
 
 .macStack > :first-child {

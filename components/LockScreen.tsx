@@ -49,7 +49,13 @@ function Notification({
     </>
   )
 
-  if (!href) return <div className={styles.notif}>{inner}</div>
+  // senza link: premuta trema (components/ShakeDecor.tsx)
+  if (!href)
+    return (
+      <div className={styles.notif} data-g-shake='' data-g-shake-soft=''>
+        {inner}
+      </div>
+    )
 
   // pagina del sito: caricamento completo (come un link esterno), senza
   // il passaggio istantaneo di Next che fa scorrere la vista verso il titolo
@@ -316,9 +322,15 @@ export function LockScreen({
       )}
 
       <footer className={styles.bottom} aria-hidden='true'>
-        <span className={`${styles.roundButton} ${styles.torch}`} />
-        <span className={`${styles.roundButton} ${styles.camera}`} />
-        <span className={styles.homeBar} />
+        <span
+          className={`${styles.roundButton} ${styles.torch}`}
+          data-g-shake=''
+        />
+        <span
+          className={`${styles.roundButton} ${styles.camera}`}
+          data-g-shake=''
+        />
+        <span className={styles.homeBar} data-g-shake='' />
       </footer>
     </section>
   )

@@ -30,6 +30,7 @@
   "dependencies": {
     "@keyvhq/core": "^2.2.7",
     "@keyvhq/redis": "^2.2.7",
+    "@vercel/analytics": "^2.0.1",
     "classnames": "^2.5.1",
     "expiry-map": "^2.0.0",
     "fathom-client": "^3.7.2",

@@ -52,7 +52,7 @@ function Notification({
   // senza link: premuta trema (components/ShakeDecor.tsx)
   if (!href)
     return (
-      <div className={styles.notif} data-g-shake='' data-g-shake-soft=''>
+      <div className={styles.notif} data-g-shake=''>
         {inner}
       </div>
     )

@@ -11,24 +11,13 @@ import * as React from 'react'
 // - elementi con data-g-shake (notifiche senza link, tasti finti del
 //   telefono): trema l'elemento, o il contenitore indicato nel valore
 
-// le notifiche tremano un po' meno
-const softKeyframes: Keyframe[] = [
+const keyframes: Keyframe[] = [
   { translate: '0' },
   { translate: '-4px' },
   { translate: '4px' },
   { translate: '-3px' },
-  { translate: '3px' },
+  { translate: '2px' },
   { translate: '-1px' },
-  { translate: '0' }
-]
-
-const keyframes: Keyframe[] = [
-  { translate: '0' },
-  { translate: '-7px' },
-  { translate: '7px' },
-  { translate: '-5px' },
-  { translate: '5px' },
-  { translate: '-2px' },
   { translate: '0' }
 ]
 
@@ -45,9 +34,8 @@ function shake(el: Element, pseudo?: boolean) {
     return
   }
   // translate (non transform): non tocca le altre trasformazioni
-  const soft = el.hasAttribute('data-g-shake-soft')
-  el.animate(soft ? softKeyframes : keyframes, {
-    duration: 420,
+  el.animate(keyframes, {
+    duration: 450,
     easing: 'ease-in-out'
   })
 }

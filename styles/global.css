@@ -140,10 +140,11 @@ body .notion-app {
   height: 0.7rem;
   margin: 0 3rem 0 0.5rem;
   border-radius: 50%;
-  background: #c1121f;
+  /* rosso e verde della barra in fondo, giallo dei pulsanti e delle Anteprime */
+  background: var(--g-red);
   box-shadow:
-    1.15rem 0 0 #f2c200,
-    2.3rem 0 0 #0f9d58;
+    1.15rem 0 0 var(--g-yellow),
+    2.3rem 0 0 var(--g-green);
 }
 
 .notion-nav-header .breadcrumb {
@@ -962,8 +963,8 @@ button.g-strip:focus-visible {
     height: 0.5rem;
     margin: 0 1.6rem 0 0.25rem;
     box-shadow:
-      0.75rem 0 0 #f2c200,
-      1.5rem 0 0 #0f9d58;
+      0.75rem 0 0 var(--g-yellow),
+      1.5rem 0 0 var(--g-green);
   }
 
   .notion-nav-header-rhs {
@@ -1064,9 +1065,21 @@ button.g-strip:focus-visible {
   font-size: 15.6px;
   font-weight: 600;
   background:
-    radial-gradient(circle at 21.6px 50%, #ff5f57 0 7.2px, transparent 7.8px),
-    radial-gradient(circle at 45.6px 50%, #febc2e 0 7.2px, transparent 7.8px),
-    radial-gradient(circle at 69.6px 50%, #28c840 0 7.2px, transparent 7.8px),
+    radial-gradient(
+      circle at 21.6px 50%,
+      var(--g-red) 0 7.2px,
+      transparent 7.8px
+    ),
+    radial-gradient(
+      circle at 45.6px 50%,
+      var(--g-yellow) 0 7.2px,
+      transparent 7.8px
+    ),
+    radial-gradient(
+      circle at 69.6px 50%,
+      var(--g-green) 0 7.2px,
+      transparent 7.8px
+    ),
     var(--fx-bar);
   border-bottom: 1px solid rgba(0, 0, 0, 0.45);
 }
@@ -1184,13 +1197,14 @@ html {
    ========================================================== */
 
 /* Il trapezio: azzero eventuali trasformazioni/forme vecchie anche sul contenitore */
-.notion-row:has(> a.notion-bookmark) {
+.notion-row:has(a.notion-bookmark) {
   transform: none !important;
   perspective: none !important;
   clip-path: none !important;
   filter: none !important;
   /* react-notion-x taglia ciò che esce dalla riga: l'ombra diffusa finiva
-     troncata in un rettangolo netto sotto il segnalibro */
+     troncata in un rettangolo netto sotto il segnalibro, e quando trema
+     (components/ShakeDecor.tsx) veniva tagliato ai lati. Anche nelle colonne */
   overflow: visible;
 }
 
@@ -2852,6 +2866,8 @@ html {
    esce dai suoi bordi, e l'alone sfumato veniva tagliato di netto (sembrava
    un'ombra squadrata). Qui l'alone può uscire liberamente. */
 .notion-row:has(figure.notion-asset-wrapper-image),
+.notion-row:has(.notion-table-of-contents),
+.notion-row:has([data-g-shake]),
 .notion-row:has(.notion-lockscreen_co),
 .notion-row:has(.notion-television_co) {
   overflow: visible;
@@ -3368,24 +3384,24 @@ html.g-wait .notion-page {
     translate: 0;
   }
   15% {
-    translate: -7px;
+    translate: -4px;
   }
-  30% {
-    translate: 7px;
+  32% {
+    translate: 4px;
   }
-  45% {
-    translate: -5px;
+  50% {
+    translate: -3px;
   }
-  60% {
-    translate: 5px;
+  68% {
+    translate: 2px;
   }
-  80% {
-    translate: -2px;
+  85% {
+    translate: -1px;
   }
 }
 
 .g-shake-before::before {
-  animation: g-shake 0.42s ease-in-out;
+  animation: g-shake 0.45s ease-in-out;
 }
 
 /* niente icona a catena (link al titolo) accanto ai titoli */

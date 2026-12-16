@@ -2067,10 +2067,10 @@ details.notion-toggle .notion-text {
     color 0.15s ease;
 }
 
+/* il triangolo ha il baricentro al centro del cerchio: così sembra centrato */
 .g-gallery-play svg {
   width: 15px;
   height: 15px;
-  margin-left: 2px; /* il triangolo sembra centrato solo spostato a destra */
   fill: currentColor;
 }
 

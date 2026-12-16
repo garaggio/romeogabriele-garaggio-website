@@ -672,7 +672,7 @@ export function NotionPage({
         badge.className = 'g-gallery-play'
         badge.setAttribute('aria-hidden', 'true')
         badge.innerHTML =
-          '<svg viewBox="0 0 16 16"><path d="M5.5 3.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L6.4 3.1a.6.6 0 0 0-.9.5z"/></svg>'
+          '<svg viewBox="0 0 16 16"><path d="M5.27 3.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L6.17 3.1a.6.6 0 0 0-.9.5z"/></svg>'
         frame.append(badge)
 
         const open = () => cleanupsZoom.push(openVideoZoom(video))

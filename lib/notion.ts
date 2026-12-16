@@ -121,6 +121,9 @@ export async function getPage(pageId: string): Promise<ExtendedRecordMap> {
   // nome e link dei pulsanti dentro toggle e colonne
   await fetchButtonActions(recordMap)
 
+  // video caricati in Notion: indirizzo fisso del sito, che non scade
+  routeVideos(recordMap)
+
   if (isPreviewImageSupportEnabled) {
     const previewImageMap = await getPreviewImageMap(recordMap)
     ;(recordMap as any).preview_images = previewImageMap
@@ -231,6 +234,19 @@ function storeBlock(recordMap: ExtendedRecordMap, like: any, value: any) {
 // non sa servire (404). Leggiamo il vero file dell'icona e lo mettiamo al suo posto.
 const customEmojiPrefix = 'notion://custom_emoji/'
 const customEmojiUrls = new Map<string, string>()
+
+// Video caricati in Notion: al posto del link firmato di Notion (scade dopo
+// qualche ora) l'indirizzo fisso /api/video?id=…, che a ogni richiesta ne
+// chiede uno nuovo (app/api/video). Vale per gallerie 🖼️, 🗂️ e video singoli.
+function routeVideos(recordMap: ExtendedRecordMap) {
+  const signed = recordMap.signed_urls
+  if (!signed) return
+  for (const entry of Object.values(recordMap.block)) {
+    const block: any = getBlockValue(entry)
+    if (block?.type !== 'video' || !signed[block.id]) continue
+    signed[block.id] = `/api/video?id=${block.id}`
+  }
+}
 
 // Pulsanti di Notion: nome e azione (es. «Apri URL») stanno in due tabelle a
 // parte, "automation" e "automation_action". Notion le manda solo per i

@@ -1,8 +1,4 @@
-import { getBlockValue, idToUuid } from 'notion-utils'
-
-import { rootNotionPageId, rootNotionSpaceId } from '@/lib/config'
-import { notion } from '@/lib/notion-api'
-import { isInSite } from '@/lib/site-tree'
+import { isAllowed, siteFileUrl } from '@/lib/site-file'
 
 // Pulsante "Scarica" dei file caricati in Notion (vedi components/NotionPage.tsx).
 // I link di Notion aprono il file in una scheda e non accettano parametri per
@@ -22,69 +18,9 @@ import { isInSite } from '@/lib/site-tree'
 // rimasta aperta a lungo). Se il file non arriva, mai una risposta che il
 // browser salverebbe come file rovinato: una pagina che lo spiega.
 
-const allowedHosts = new Set([
-  'app.notion.com',
-  'file.notion.com',
-  'file.notion.so',
-  'www.notion.so',
-  'notion.so',
-  'prod-files-secure.s3.us-west-2.amazonaws.com',
-  's3.us-west-2.amazonaws.com'
-])
-
 // Il file passa dal sito in streaming (un pezzo alla volta): per Vercel le
 // risposte in streaming non hanno il limite di 4,5 MB, quindi passano anche
 // gli originali grandi delle foto (prima si apriva Notion in una scheda).
-
-const isAllowed = (url: URL) =>
-  url.protocol === 'https:' && allowedHosts.has(url.hostname)
-
-const blockIdPattern = /^[0-9a-f]{8}-?([0-9a-f]{4}-?){3}[0-9a-f]{12}$/i
-const fileBlocks = new Set(['file', 'image', 'video', 'pdf', 'audio'])
-
-// lo spazio Notion del sito: quello della pagina principale (letto una volta)
-let siteSpace: Promise<string | undefined> | undefined
-const siteSpaceId = () =>
-  (siteSpace ??= rootNotionSpaceId
-    ? Promise.resolve(rootNotionSpaceId)
-    : notion
-        .getBlocks([idToUuid(rootNotionPageId)])
-        .then((chunk) => {
-          const entry = Object.values(chunk.recordMap?.block ?? {})[0]
-          return (entry ? getBlockValue<any>(entry) : undefined)?.space_id
-        })
-        .catch(() => {
-          siteSpace = undefined // riprova alla prossima richiesta
-          return undefined
-        }))
-
-// l'indirizzo, appena chiesto a Notion, del file del blocco indicato nel
-// link: solo se il blocco è un file di una pagina di questo sito
-async function siteFileUrl(target: URL): Promise<URL | undefined> {
-  const blockId = target.searchParams.get('id') ?? ''
-  if (!blockIdPattern.test(blockId)) return
-  try {
-    const [space, chunk] = await Promise.all([
-      siteSpaceId(),
-      notion.getBlocks([blockId])
-    ])
-    const entry = Object.values(chunk.recordMap?.block ?? {})[0]
-    const block: any = entry ? getBlockValue(entry) : undefined
-    if (!space || block?.space_id !== space || !fileBlocks.has(block.type)) {
-      return
-    }
-    if (!(await isInSite(block.id, chunk.recordMap as any))) return
-    const source: string | undefined = block.properties?.source?.[0]?.[0]
-    if (!source) return
-    const { signedUrls } = await notion.getSignedFileUrls([
-      { url: source, permissionRecord: { table: 'block', id: block.id } }
-    ])
-    const fresh = signedUrls?.[0] ? new URL(signedUrls[0]) : undefined
-    return fresh && isAllowed(fresh) ? fresh : undefined
-  } catch {
-    return undefined
-  }
-}
 
 // Next.js intercetta fetch e duplica la risposta: chiudere una delle due
 // copie non finisce mai (resterebbe appeso). Le risposte scartate si chiudono
@@ -115,17 +51,21 @@ export async function GET(request: Request) {
 
   let target: URL
   try {
-    target = new URL(searchParams.get('url') ?? '')
+    // anche un indirizzo del sito stesso: i video (/api/video?id=…)
+    target = new URL(searchParams.get('url') ?? '', request.url)
   } catch {
     return new Response('Indirizzo del file non valido', { status: 400 })
   }
 
-  if (!isAllowed(target)) {
+  const ownVideo =
+    target.host === new URL(request.url).host &&
+    target.pathname === '/api/video'
+  if (!ownVideo && !isAllowed(target)) {
     return new Response('File non consentito', { status: 400 })
   }
 
   // dal link si prende solo il blocco: il file è sempre quello del sito
-  const file = await siteFileUrl(target)
+  const file = await siteFileUrl(target.searchParams.get('id') ?? '')
   if (!file) {
     return new Response('File non consentito', { status: 400 })
   }

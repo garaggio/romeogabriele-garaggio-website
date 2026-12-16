@@ -258,6 +258,13 @@ a.notif:focus-visible {
   -webkit-user-drag: none;
 }
 
+/* la cartella del sito (icons/cartella.png) ha solo il margine dell'ombra:
+   più piccola, così la cartella disegnata occupa il 43% della tessera */
+.appIconImage[data-folder] {
+  width: 44.6%;
+  height: 44.6%;
+}
+
 /* 🔳 in Notion: l'immagine riempie tutta la tessera, con i suoi angoli */
 .appIconImage[data-fill] {
   width: 100%;

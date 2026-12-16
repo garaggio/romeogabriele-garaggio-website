@@ -20,7 +20,8 @@ export async function getPreviewImageMap(
     mapImageUrl
   })
     .concat([defaultPageIcon, defaultPageCover].filter(Boolean))
-    .filter(Boolean)
+    // solo immagini online: i file del sito (es. la cartella) non servono
+    .filter((url) => /^https?:/.test(url))
 
   const previewImagesMap = Object.fromEntries(
     await pMap(

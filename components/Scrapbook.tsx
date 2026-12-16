@@ -97,11 +97,49 @@ export function Scrapbook({
   const photoRef = React.useRef<HTMLImageElement>(null)
   const videoRef = React.useRef<HTMLVideoElement>(null)
   const closeVideo = React.useRef<(() => void) | null>(null)
+  // video già preparati (uno per voce): la slide mostra sempre lo stesso
+  // elemento, così ciò che è stato caricato in sottofondo resta pronto
+  const prepared = React.useRef(new Map<string, HTMLVideoElement>())
   const stageRef = React.useRef<HTMLDivElement>(null)
   // dopo uno scorrimento col dito il "tocco" non deve aprire lo zoom
   const swiped = React.useRef(false)
   const closeZoom = React.useRef<(() => void) | null>(null)
   const id = React.useId()
+
+  // Video: anteprima e primo fotogramma preparati in sottofondo appena la
+  // pagina ha finito di caricarsi, così sfogliando sono già pronti.
+  const videoItems = items.filter((entry) => entry.kind === 'video')
+  const videoKey = videoItems.map((entry) => entry.id).join(' ')
+  const latestVideos = React.useRef(videoItems)
+  latestVideos.current = videoItems
+  React.useEffect(() => {
+    if (!videoKey) return
+    const map = prepared.current
+    const start = () => {
+      for (const entry of latestVideos.current) {
+        if (entry.poster) new Image().src = entry.poster
+        prepareVideo(map, entry)
+      }
+    }
+    // dopo la pagina: non rallenta il caricamento di testi e foto
+    let timer = 0
+    const onLoad = () => {
+      timer = window.setTimeout(start, 300)
+    }
+    if (document.readyState === 'complete') onLoad()
+    else window.addEventListener('load', onLoad, { once: true })
+    return () => {
+      window.removeEventListener('load', onLoad)
+      clearTimeout(timer)
+      // libera i video non più in pagina (quello visibile resta)
+      for (const [key, video] of map) {
+        if (video.isConnected) continue
+        video.removeAttribute('src')
+        video.load()
+        map.delete(key)
+      }
+    }
+  }, [videoKey])
 
   // se gli elementi cambiano (pagina aggiornata) l'indice resta valido
   const current = clamp(index, 0, Math.max(0, count - 1))
@@ -411,26 +449,22 @@ export function Scrapbook({
 
   if (!count || !item) return null
 
-  // video: fermo sul primo fotogramma ("#t=0.1", anche su iPhone), senza
-  // comandi, con l'icona ▶ in basso come nella galleria a scorrimento
+  // video: fermo sul primo fotogramma, senza comandi, con l'icona ▶ in
+  // basso come nella galleria a scorrimento (elemento creato da
+  // prepareVideo, sotto)
   const videoFrame = (
     <span
       key={item.id}
       className={styles.media}
       data-dir={nav.dir || undefined}
+      ref={(host) => {
+        if (!host) return
+        const video = prepareVideo(prepared.current, item)
+        video.className = `${styles.photo} ${styles.video}`
+        if (video.parentElement !== host) host.prepend(video)
+        videoRef.current = video
+      }}
     >
-      <video
-        ref={videoRef}
-        className={`${styles.photo} ${styles.video}`}
-        src={`${item.url}#t=0.1`}
-        poster={item.poster}
-        muted
-        playsInline
-        preload='metadata'
-        disablePictureInPicture
-        controlsList='nodownload noremoteplayback'
-        aria-label={item.title}
-      />
       <span className={`g-gallery-play ${styles.play}`} aria-hidden='true'>
         <svg viewBox='0 0 16 16'>
           <path d='M5.27 3.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L6.17 3.1a.6.6 0 0 0-.9.5z' />
@@ -569,6 +603,12 @@ export function Scrapbook({
             <p className={styles.counter} aria-live='polite'>
               {current + 1} di {count}
             </p>
+            {count > 1 && (
+              // invito a sfogliare: anche col dito o col trackpad sulle foto
+              <p className={styles.hint}>
+                <span>Scorri sulle foto per sfogliare</span>
+              </p>
+            )}
             {downloadable && (
               // il file arriva come allegato (download vero, non una scheda
               // nuova) e con il suo nome; sopra i 4 MB si apre da Notion
@@ -654,4 +694,33 @@ export function Scrapbook({
       </div>
     </section>
   )
+}
+
+// Il video di una voce, creato una volta sola e poi riusato: fermo sul primo
+// fotogramma ("#t=0.001", anche su iPhone). L'anteprima di Notion dà subito
+// la misura; appena arriva il primo fotogramma vero si vede quello.
+function prepareVideo(
+  map: Map<string, HTMLVideoElement>,
+  entry: ScrapbookItem
+): HTMLVideoElement {
+  const ready = map.get(entry.id)
+  if (ready) return ready
+  const video = document.createElement('video')
+  video.muted = true
+  video.playsInline = true
+  video.setAttribute('playsinline', '')
+  video.preload = 'metadata'
+  video.disablePictureInPicture = true
+  video.setAttribute('controlslist', 'nodownload noremoteplayback')
+  video.setAttribute('aria-label', entry.title)
+  if (entry.poster) {
+    video.poster = entry.poster
+    video.dataset.poster = entry.poster
+  }
+  video.addEventListener('loadeddata', () => video.removeAttribute('poster'), {
+    once: true
+  })
+  video.src = `${entry.url}#t=0.001`
+  map.set(entry.id, video)
+  return video
 }

@@ -659,11 +659,17 @@ export function NotionPage({
           .closest('figure')
           ?.className.match(/notion-block-([\da-f]{32})/)?.[1]
         const poster = blockId && posters.get(blockId)
-        if (poster) video.poster = poster
+        if (poster) {
+          video.poster = poster
+          video.dataset.poster = poster
+        }
+        // appena arriva il primo fotogramma vero si vede quello
+        const onFrame = () => video.removeAttribute('poster')
+        video.addEventListener('loadeddata', onFrame, { once: true })
         video.disablePictureInPicture = true
         video.setAttribute('controlslist', 'nodownload noremoteplayback')
-        // "#t=0.1": anche Safari su iPhone mostra il primo fotogramma
-        if (video.src && !video.src.includes('#')) video.src += '#t=0.1'
+        // "#t=0.001": anche Safari su iPhone mostra il primo fotogramma
+        if (video.src && !video.src.includes('#')) video.src += '#t=0.001'
         video.tabIndex = 0
         video.setAttribute('role', 'button')
         video.setAttribute('aria-label', 'Riproduci il video')
@@ -690,6 +696,7 @@ export function NotionPage({
           video.removeEventListener('click', open)
           video.removeEventListener('keydown', onKeyOpen)
           video.removeEventListener('loadedmetadata', update)
+          video.removeEventListener('loadeddata', onFrame)
           badge.remove()
         })
       }
@@ -867,7 +874,7 @@ export function NotionPage({
 
   // Home: ogni cartella usa l'icona caricata in Notion sulla sua pagina
   // (Icona → Carica). Il CSS la riceve in --g-folder-icon; senza un'immagine
-  // (nessuna icona o un'emoji) resta la cartella predefinita cartella.png.
+  // (nessuna icona o un'emoji) resta la cartella predefinita icons/cartella.png.
   // Usiamo il file originale, non la miniatura da 24 px del titolo.
   React.useEffect(() => {
     const cards = document.querySelectorAll<HTMLElement>(

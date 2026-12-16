@@ -5,6 +5,7 @@ import { preload } from 'react-dom'
 
 import type { LockNotification, LockScreenData } from '@/lib/lockscreen'
 import { optimizedImage } from '@/lib/optimized-image'
+import { folderIcon } from '@/lib/site-icons'
 
 import styles from './LockScreen.module.css'
 
@@ -31,6 +32,7 @@ function Notification({
           <img
             className={styles.appIconImage}
             data-fill={iconFill || undefined}
+            data-folder={iconImage === folderIcon || undefined}
             src={iconImage}
             alt=''
             draggable={false}

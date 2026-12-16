@@ -3,7 +3,7 @@
 import { MacAlert, alertButton } from './MacAlert'
 
 // Errore di caricamento: l'avviso del Mac col portatile triste
-// (public/error.png). "Riprova" ricarica la parte rotta della pagina;
+// (public/error.png). "Ricarica" ricarica la parte rotta della pagina;
 // "Home" riporta all'inizio.
 
 export function ErrorPage({ onRetry }: { onRetry?: () => void }) {
@@ -12,7 +12,7 @@ export function ErrorPage({ onRetry }: { onRetry?: () => void }) {
       windowTitle='Errore'
       icon='/error.png'
       title='Si è verificato un errore.'
-      text='La pagina non si è caricata come doveva. Riprova tra un attimo: di solito basta.'
+      text='La pagina non si è caricata come doveva. Riprova tra un attimo.'
       buttons={
         <>
           <a className={alertButton()} href='/'>
@@ -23,7 +23,7 @@ export function ErrorPage({ onRetry }: { onRetry?: () => void }) {
             className={alertButton(true)}
             onClick={() => (onRetry ? onRetry() : window.location.reload())}
           >
-            Riprova
+            Ricarica
           </button>
         </>
       }

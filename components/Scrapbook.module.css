@@ -281,6 +281,21 @@
   white-space: nowrap;
 }
 
+/* sotto il contatore: dice che le foto si sfogliano anche scorrendoci sopra.
+   La riga ha la misura della didascalia (e lo stesso stacco, 2px), il testo
+   dentro è più piccolo: così poggia sulla stessa linea della didascalia */
+.hint {
+  margin: -4px 0 0;
+  padding: 0;
+  color: #555555;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hint > span {
+  font-size: 11px;
+}
+
 /* contatore e, se attivo (⬇️ in Notion), il pulsante "Scarica" */
 .metaSide {
   display: flex;
@@ -516,6 +531,14 @@
   padding: 10px 14px 11px;
 }
 
+.modern .hint {
+  font-size: 15px;
+}
+
+.modern .hint > span {
+  font-size: 12px;
+}
+
 /* pulsante "Scarica": più morbido, giallo al passaggio e alla pressione */
 .modern .download {
   padding: 4px 12px 5px 10px;
@@ -613,7 +636,8 @@
 @media (max-width: 640px) {
   .modern .metaLine,
   .modern .description,
-  .modern .counter {
+  .modern .counter,
+  .modern .hint {
     font-size: 14px;
   }
 

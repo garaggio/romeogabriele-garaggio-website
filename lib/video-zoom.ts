@@ -71,10 +71,11 @@ export function openVideoZoom(source: HTMLVideoElement) {
 
   const video = document.createElement('video')
   video.className = 'g-vzoom-video'
-  // senza il "#t=0.1" della striscia: si parte dall'inizio
+  // senza il "#t=0.001" della striscia: si parte dall'inizio
   video.src = (source.currentSrc || source.src).split('#')[0]!
   // l'anteprima resta visibile finché non arriva il primo fotogramma
-  if (source.poster) video.poster = source.poster
+  const poster = source.poster || source.dataset.poster
+  if (poster) video.poster = poster
   video.playsInline = true
   video.loop = true
   video.preload = 'auto'
@@ -85,7 +86,20 @@ export function openVideoZoom(source: HTMLVideoElement) {
     'nodownload noplaybackrate noremoteplayback'
   )
   video.setAttribute('aria-label', source.getAttribute('aria-label') || 'Video')
-  place(video, rect)
+  // Animazione fluida: il video sta già nella sua misura finale e si muove
+  // solo con transform (spostamento e scala), che il browser calcola sulla
+  // scheda grafica senza ridisegnare la pagina a ogni fotogramma.
+  const flip = (from: Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>) =>
+    `translate(${from.left - box.left}px, ${from.top - box.top}px) scale(${
+      from.width / box.width
+    }, ${from.height / box.height})`
+  place(video, box)
+  video.style.transform = flip(rect)
+
+  // l'icona ▶ sparisce mentre il video è ingrandito e ricompare poco dopo
+  // il suo ritorno
+  const badge = source.parentElement?.querySelector('.g-gallery-play')
+  badge?.classList.add('g-play-away')
 
   // la barra: binario sottile, parte già vista, pallino che compare al passaggio
   const bar = document.createElement('div')
@@ -160,7 +174,7 @@ export function openVideoZoom(source: HTMLVideoElement) {
       overlay.classList.add('g-vzoom-open')
       bar.classList.add('g-vzoom-open')
       spinner.classList.add('g-vzoom-open')
-      place(video, box)
+      video.style.transform = 'none'
     })
   )
 
@@ -243,7 +257,7 @@ export function openVideoZoom(source: HTMLVideoElement) {
     overlay.classList.remove('g-vzoom-open')
     bar.classList.remove('g-vzoom-open')
     spinner.classList.remove('g-vzoom-open')
-    place(video, source.getBoundingClientRect())
+    video.style.transform = flip(source.getBoundingClientRect())
     const done = () => {
       if (finished) return
       finished = true
@@ -260,9 +274,12 @@ export function openVideoZoom(source: HTMLVideoElement) {
       video.remove()
       bar.remove()
       source.style.visibility = ''
+      setTimeout(() => badge?.classList.remove('g-play-away'), 150)
       unlock()
     }
-    video.addEventListener('transitionend', done, { once: true })
+    video.addEventListener('transitionend', (event) => {
+      if (event.propertyName === 'transform') done()
+    })
     setTimeout(done, 400) // se l'animazione è disattivata
   }
 

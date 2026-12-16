@@ -230,20 +230,20 @@ body .notion-app {
   letter-spacing: 0.01em;
 }
 
-/* la tua cartella accanto ai titoli 1, 2 e 3. cartella.png ha un bordo
-   trasparente: la si sposta a sinistra (margin-left) perché il disegno parta
-   dalla stessa linea delle frecce dei toggle sotto il titolo */
+/* la tua cartella accanto ai titoli 1, 2 e 3: parte dalla stessa linea delle
+   frecce dei toggle sotto il titolo. icons/cartella.png ha attorno solo il
+   margine dell'ombra (1,8% per lato): la cartella disegnata è larga 0,632em */
 .notion-h1::before,
 .notion-h2::before,
 .notion-h3::before {
   content: '';
   display: inline-block;
-  width: 1.15em;
-  height: 0.85em;
-  margin-left: -0.173em;
-  margin-right: 0.36em;
-  background: url('/cartella.png') left center / contain no-repeat;
-  vertical-align: -0.05em;
+  width: 0.656em;
+  height: 0.553em;
+  margin-left: -0.012em;
+  margin-right: 0.693em;
+  background: url('/icons/cartella.png') left center / contain no-repeat;
+  vertical-align: 0.098em;
 }
 
 /* titolo dentro un callout: sotto, la stessa distanza che c'è tra le righe
@@ -1039,7 +1039,7 @@ button.g-strip:focus-visible {
   --fx-stripe: rgba(255, 255, 255, 0.045);
 
   /* Icona cartella: sostituisci con la tua, es. url("/folder.svg") dalla cartella /public */
-  --fx-folder: url('/cartella.png');
+  --fx-folder: url('/icons/cartella.png');
   --fx-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 2l5 5-5 5' fill='none' stroke='%2398989f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --fx-chevron-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 2l5 5-5 5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
@@ -1137,17 +1137,16 @@ button.g-strip:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 36px;
-  /* Distanze misurate sul disegno visibile (cartella.png ha un margine
-     trasparente: la cartella occupa solo dal 18,7% all'81,3% della sua
-     larghezza). La tua freccia (freccia-web.png) finisce a 9,2 px; la
-     cartella, in un riquadro di 28 px messo a 12 px, si vede da 17,2 a
-     34,8 px; il testo parte a 42,8 px. Così ci sono 8 px tra freccia e
-     cartella e 8 px tra cartella e testo. */
+  /* La tua freccia (freccia-web.png) finisce a 9,2 px; la cartella
+     disegnata (icons/cartella.png, senza il margine dell'ombra) va da 17,2
+     a 34,9 px; il testo
+     parte a 42,8 px. Così ci sono 8 px tra freccia e cartella e 8 px tra
+     cartella e testo. */
   padding-left: 42.8px;
   /* livello 1 (titolo grande): freccia e cartella */
   background:
     url('/icons/freccia-web.png') no-repeat 0 50% / 9.6px 14.4px,
-    var(--fx-folder) no-repeat 12px 50% / 28px auto;
+    var(--fx-folder) no-repeat 16.9px 50% / 18.4px auto;
   font-weight: 500;
 }
 
@@ -1599,7 +1598,7 @@ a.notion-bookmark:focus-visible {
    sotto, il titolo. Al passaggio la cartella si "seleziona" come sul Mac.
    ========================================================== */
 
-/* Icona di ogni cartella. Per ora tutte usano cartella.png; per cambiarne una
+/* Icona di ogni cartella. Per ora tutte usano icons/cartella.png; per cambiarne una
    metti l'immagine in /public/icons e aggiungi una riga come questa
    (basta una parte del nome della pagina):
 
@@ -1615,7 +1614,7 @@ a.notion-bookmark:focus-visible {
 }
 
 .index-page .notion-gallery .notion-collection-card {
-  --g-folder-icon: url('/cartella.png');
+  --g-folder-icon: url('/icons/cartella.png');
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1635,8 +1634,9 @@ a.notion-bookmark:focus-visible {
 
 /* l'icona occupa il posto della copertina */
 .index-page .notion-gallery .notion-collection-card-cover {
-  /* cartella.png ha molto margine trasparente: il riquadro è più grande
-     perché la cartella disegnata appaia della misura giusta */
+  /* il riquadro (chiaro al passaggio) è più grande della cartella: la
+     cartella disegnata ne occupa il 63% in larghezza, al centro (l'immagine
+     il 65,4%, con il margine dell'ombra) */
   width: clamp(92px, 13vw, 136px);
   height: auto;
   aspect-ratio: 123 / 108;
@@ -1645,7 +1645,7 @@ a.notion-bookmark:focus-visible {
   border-radius: 12px;
   box-shadow: none;
   box-sizing: content-box;
-  background: var(--g-folder-icon) center / contain no-repeat content-box;
+  background: var(--g-folder-icon) center / 65.4% auto no-repeat content-box;
   transition: background-color 0.15s;
 }
 
@@ -2064,7 +2064,14 @@ details.notion-toggle .notion-text {
   pointer-events: none;
   transition:
     background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    opacity 0.25s ease;
+}
+
+/* nascosta mentre il video è ingrandito (lib/video-zoom.ts) */
+.g-gallery-play.g-play-away {
+  opacity: 0;
+  transition-duration: 0s;
 }
 
 /* il triangolo ha il baricentro al centro del cerchio: così sembra centrato */
@@ -2112,7 +2119,9 @@ details.notion-toggle .notion-text {
   background: #000000;
   object-fit: cover;
   cursor: zoom-out;
-  transition-property: top, left, width, height;
+  transform-origin: 0 0;
+  will-change: transform;
+  transition-property: transform;
   transition-duration: 0.3s;
   transition-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
 }

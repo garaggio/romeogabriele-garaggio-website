@@ -23,6 +23,7 @@ import { notion } from './notion-api'
 import { markHeadingDates } from './heading-dates'
 import { getPreviewImageMap } from './preview-images'
 import { isSecretCallout } from './site-tree'
+import { siteIcon } from './site-icons'
 import { getStripPhrases, hideStripPhrases } from './strip-phrases'
 import { markSocialImage } from './social-image'
 import { youtubeIdFrom, youtubeStartFrom } from './television'
@@ -1065,7 +1066,7 @@ function markLockScreens(recordMap: ExtendedRecordMap) {
       ([text]) => String(text).replaceAll(fillIcon, '').trim() !== ''
     )
     const ce = (first?.[1] ?? []).find((d: any) => d?.[0] === 'ce')
-    return ce ? customEmojis[ce[1]] : undefined
+    return ce ? siteIcon(customEmojis[ce[1]]) : undefined
   }
 
   for (const entry of Object.values(recordMap.block)) {

@@ -24,18 +24,20 @@ export const metadata: Metadata = {
   title: config.name,
   description: config.description,
   manifest: '/manifest.json',
+  // icone fatte da public/icons/cartella.png: trasparenti per la scheda del
+  // browser, sullo sfondo blu del sito per la home del telefono
   icons: {
     shortcut: '/favicon.ico',
     icon: [
-      {
-        url: '/favicon.png',
-        type: 'image/png',
-        sizes: '32x32'
-      }
-    ]
+      { url: '/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
+      { url: '/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.png', type: 'image/png', sizes: '64x64' }
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }]
   },
   appleWebApp: {
     capable: true,
+    title: 'garaggio.art',
     statusBarStyle: 'black'
   },
   alternates: {

@@ -24,16 +24,17 @@ export const metadata: Metadata = {
   title: config.name,
   description: config.description,
   manifest: '/manifest.json',
-  // icone fatte da public/icons/cartella.png: trasparenti per la scheda del
+  // icone fatte da public/icons/cartella.png (?v=: cambia il numero quando
+  // rifai le icone, così i browser non tengono quelle vecchie): trasparenti per la scheda del
   // browser, sullo sfondo blu del sito per la home del telefono
   icons: {
-    shortcut: '/favicon.ico',
+    shortcut: '/favicon.ico?v=8.3',
     icon: [
-      { url: '/favicon-16x16.png', type: 'image/png', sizes: '16x16' },
-      { url: '/favicon-32x32.png', type: 'image/png', sizes: '32x32' },
-      { url: '/favicon.png', type: 'image/png', sizes: '64x64' }
+      { url: '/favicon-16x16.png?v=8.3', type: 'image/png', sizes: '16x16' },
+      { url: '/favicon-32x32.png?v=8.3', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.png?v=8.3', type: 'image/png', sizes: '64x64' }
     ],
-    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }]
+    apple: [{ url: '/apple-touch-icon.png?v=8.3', sizes: '180x180' }]
   },
   appleWebApp: {
     capable: true,

@@ -475,13 +475,28 @@
     flex-wrap: wrap;
   }
 
+  /* nome e didascalia prendono lo spazio che resta: contatore e scritta
+     restano a destra, come su computer */
   .metaStack {
-    flex: 1 1 60%;
+    flex: 1 1 0;
   }
 
   .metaLine {
     flex-direction: column;
     gap: 1px;
+  }
+
+  /* le misure del file (es. 3072 × 4080 px) non ci stanno: si tolgono */
+  .dimensions {
+    display: none;
+  }
+
+  /* la scritta va a capo su due righe, allineata a destra */
+  .hint {
+    max-width: 8.5em;
+    text-align: right;
+    text-wrap: balance;
+    white-space: normal;
   }
 }
 

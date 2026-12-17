@@ -102,11 +102,18 @@ body {
 }
 
 /* lo sfondo sta su un livello fisso a parte: non si ridisegna mentre scorri
-   (prima era "background-attachment: fixed", che in Safari causa sfarfallii) */
+   (prima era "background-attachment: fixed", che in Safari causa sfarfallii).
+   È alto quanto lo schermo con la barra del browser nascosta (lvh): quando
+   Chrome o Safari sul telefono la riducono scorrendo, la sfumatura copre già
+   tutto e non si vede per un attimo il blu pieno sotto */
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   background:
@@ -2153,9 +2160,8 @@ details.notion-toggle .notion-text {
   }
 }
 
-/* la barra: una riga sottile sotto il video; al passaggio o trascinando
-   diventa più spessa e compare il pallino. L'area sensibile è più alta
-   della riga, per prenderla facilmente col dito. */
+/* la barra: una riga sottile sotto il video che mostra a che punto è.
+   Non si trascina: toccarla chiude il video, come il resto dello schermo */
 .g-vzoom-bar {
   --p: 0;
   position: fixed;
@@ -2163,7 +2169,7 @@ details.notion-toggle .notion-text {
   display: flex;
   align-items: center;
   opacity: 0;
-  cursor: pointer;
+  cursor: zoom-out;
   touch-action: none;
   transition: opacity 0.2s 0s;
   -webkit-tap-highlight-color: transparent;
@@ -2174,17 +2180,12 @@ details.notion-toggle .notion-text {
   transition-delay: 0.2s;
 }
 
-.g-vzoom-bar:focus-visible {
-  outline: none;
-}
-
 .g-vzoom-rail {
   position: relative;
   width: 100%;
   height: 3px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.28);
-  transition: height 0.15s ease;
 }
 
 .g-vzoom-fill {
@@ -2195,43 +2196,11 @@ details.notion-toggle .notion-text {
   background: #ffffff;
 }
 
-.g-vzoom-knob {
-  position: absolute;
-  top: 50%;
-  left: calc(var(--p) * 100%);
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.15s ease;
-}
-
-.g-vzoom-bar:hover .g-vzoom-rail,
-.g-vzoom-bar:focus-visible .g-vzoom-rail,
-.g-vzoom-dragging .g-vzoom-rail {
-  height: 6px;
-}
-
-.g-vzoom-bar:hover .g-vzoom-knob,
-.g-vzoom-bar:focus-visible .g-vzoom-knob,
-.g-vzoom-dragging .g-vzoom-knob {
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.g-vzoom-dragging .g-vzoom-fill,
-.g-vzoom-bar:focus-visible .g-vzoom-fill {
-  background: var(--g-yellow);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .g-vzoom-overlay,
   .g-vzoom-video,
   .g-vzoom-bar,
-  .g-vzoom-spinner,
-  .g-vzoom-rail,
-  .g-vzoom-knob {
+  .g-vzoom-spinner {
     transition: none;
   }
 }

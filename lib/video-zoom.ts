@@ -2,10 +2,11 @@ import { lockPageScroll } from './scroll-lock'
 
 // Video nelle gallerie 🖼️: nella striscia il video è fermo (si vede il primo
 // fotogramma, con l'icona ▶ in basso). Al clic vola al centro dello schermo
-// come le foto e parte; un altro clic (o Esc) lo ferma e lo rimette al suo
-// posto. Sotto il video una sola barra sottile, come su TikTok: si clicca o
-// si trascina per andare avanti e indietro. Nient'altro: play e pausa
-// coincidono con apertura e chiusura. Tasti ← → : 5 secondi indietro/avanti.
+// come le foto e parte; un altro clic o tocco (ovunque, anche sulla barra)
+// lo ferma e lo rimette al suo posto. Nient'altro: play e pausa coincidono
+// con apertura e chiusura. Sotto il video una barra sottile mostra solo a
+// che punto è (non si trascina). Esc e il gesto/tasto "indietro" del
+// telefono chiudono il video, senza cambiare pagina.
 
 // spazio sotto il video per la barra
 const barRoom = 34
@@ -101,15 +102,15 @@ export function openVideoZoom(source: HTMLVideoElement) {
   const badge = source.parentElement?.querySelector('.g-gallery-play')
   badge?.classList.add('g-play-away')
 
-  // la barra: binario sottile, parte già vista, pallino che compare al passaggio
+  // la barra: binario sottile con la parte già vista. Solo da guardare:
+  // un tocco sulla barra chiude il video, come altrove
   const bar = document.createElement('div')
   bar.className = 'g-vzoom-bar'
-  bar.tabIndex = 0
-  bar.setAttribute('role', 'slider')
+  bar.setAttribute('role', 'progressbar')
   bar.setAttribute('aria-label', 'Avanzamento del video')
   bar.setAttribute('aria-valuemin', '0')
   bar.innerHTML =
-    '<div class="g-vzoom-rail"><div class="g-vzoom-fill"></div><div class="g-vzoom-knob"></div></div>'
+    '<div class="g-vzoom-rail"><div class="g-vzoom-fill"></div></div>'
   // rotellina di attesa: finché il video non sta davvero andando (i file
   // grandi, come i .mov del telefono, impiegano qualche istante)
   const spinner = document.createElement('div')
@@ -136,9 +137,8 @@ export function openVideoZoom(source: HTMLVideoElement) {
   // riproduzione: con l'audio; se il browser non lo permette, senza. Se il
   // video non è ancora pronto si riprova appena può partire.
   let closing = false
-  let dragging = false
   const play = () => {
-    if (closing || dragging) return
+    if (closing) return
     void video.play().catch((err: DOMException) => {
       if (err?.name !== 'NotAllowedError' || video.muted) return
       video.muted = true
@@ -197,52 +197,21 @@ export function openVideoZoom(source: HTMLVideoElement) {
   }
   video.addEventListener('timeupdate', onTime)
 
-  const seekTo = (time: number) => {
-    const duration = video.duration
-    if (!Number.isFinite(duration) || duration <= 0) return
-    video.currentTime = clamp(time, 0, duration)
-  }
+  // tieni premuto sul video: niente menu (salva, apri in un'altra scheda…)
+  const noMenu = (event: Event) => event.preventDefault()
+  video.addEventListener('contextmenu', noMenu)
 
-  // trascinamento sulla barra: il video si ferma mentre si cerca il punto
-  // e riparte al rilascio
-  const seekFromPointer = (clientX: number) => {
-    const box = bar.getBoundingClientRect()
-    seekTo(((clientX - box.left) / box.width) * video.duration)
+  // "indietro" (gesto o tasto del telefono, tasto del browser): chiude il
+  // video invece di lasciare la pagina. Una voce in più nella cronologia,
+  // allo stesso indirizzo, che il gesto consuma; se si chiude toccando la
+  // si toglie (history.back)
+  history.pushState({ ...history.state, gVideoZoom: true }, '')
+  let fromHistory = false
+  const onPopState = () => {
+    fromHistory = true
+    close()
   }
-  bar.addEventListener('pointerdown', (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    dragging = true
-    bar.classList.add('g-vzoom-dragging')
-    bar.setPointerCapture(event.pointerId)
-    video.pause()
-    seekFromPointer(event.clientX)
-  })
-  bar.addEventListener('pointermove', (event) => {
-    if (dragging) seekFromPointer(event.clientX)
-  })
-  const endDrag = (event: PointerEvent) => {
-    if (!dragging) return
-    dragging = false
-    bar.classList.remove('g-vzoom-dragging')
-    if (bar.hasPointerCapture(event.pointerId)) {
-      bar.releasePointerCapture(event.pointerId)
-    }
-    play()
-  }
-  bar.addEventListener('pointerup', endDrag)
-  bar.addEventListener('pointercancel', endDrag)
-  // il clic sulla barra non chiude il video
-  bar.addEventListener('click', (event) => event.stopPropagation())
-
-  const onKey = (event: KeyboardEvent) => {
-    const d =
-      event.key === 'ArrowRight' ? 5 : event.key === 'ArrowLeft' ? -5 : 0
-    if (!d) return
-    event.preventDefault()
-    seekTo(video.currentTime + d)
-  }
-  window.addEventListener('keydown', onKey)
+  window.addEventListener('popstate', onPopState)
 
   // la pagina resta ferma finché il video non è tornato al suo posto
   // (Esc chiude)
@@ -253,7 +222,8 @@ export function openVideoZoom(source: HTMLVideoElement) {
     if (closing) return
     closing = true
     video.pause()
-    window.removeEventListener('keydown', onKey)
+    window.removeEventListener('popstate', onPopState)
+    if (!fromHistory && history.state?.gVideoZoom) history.back()
     overlay.classList.remove('g-vzoom-open')
     bar.classList.remove('g-vzoom-open')
     spinner.classList.remove('g-vzoom-open')
@@ -267,6 +237,7 @@ export function openVideoZoom(source: HTMLVideoElement) {
       video.removeEventListener('playing', onPlaying)
       video.removeEventListener('waiting', onWaiting)
       video.removeEventListener('loadedmetadata', onMetadata)
+      video.removeEventListener('contextmenu', noMenu)
       spinner.remove()
       video.removeAttribute('src')
       video.load()
@@ -285,6 +256,7 @@ export function openVideoZoom(source: HTMLVideoElement) {
 
   overlay.addEventListener('click', close)
   video.addEventListener('click', close)
+  bar.addEventListener('click', close)
 
   return close
 }

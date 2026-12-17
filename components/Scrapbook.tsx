@@ -587,7 +587,9 @@ export function Scrapbook({
                       <span className={styles.metaDetail}>{details}</span>
                     )}
                     {entry.dimensions && (
-                      <span className={styles.metaDetail}>
+                      <span
+                        className={`${styles.metaDetail} ${styles.dimensions}`}
+                      >
                         {entry.dimensions}
                       </span>
                     )}
@@ -606,7 +608,7 @@ export function Scrapbook({
             {count > 1 && (
               // invito a sfogliare: anche col dito o col trackpad sulle foto
               <p className={styles.hint}>
-                <span>Scorri sulle foto per sfogliare</span>
+                <span>Scorri sulle foto</span>
               </p>
             )}
             {downloadable && (

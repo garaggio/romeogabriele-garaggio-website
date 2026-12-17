@@ -2118,6 +2118,33 @@ details.notion-toggle .notion-text {
   opacity: 1;
 }
 
+/* schermo intero, o telefono in orizzontale */
+.g-vzoom-overlay.g-vzoom-black {
+  background: #000000;
+}
+
+/* contiene video, barra e tasto; a schermo intero può girarsi di 90°
+   (lib/video-zoom.ts). I tocchi fuori dal video arrivano al fondo */
+.g-vzoom-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1001;
+  transform-origin: 0 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.g-vzoom-stage.g-vzoom-fade {
+  opacity: 0;
+}
+
+.g-vzoom-video,
+.g-vzoom-bar,
+.g-vzoom-full {
+  pointer-events: auto;
+}
+
 .g-vzoom-video {
   position: fixed;
   z-index: 1001;
@@ -2160,8 +2187,8 @@ details.notion-toggle .notion-text {
   }
 }
 
-/* la barra: una riga sottile sotto il video che mostra a che punto è.
-   Non si trascina: toccarla chiude il video, come il resto dello schermo */
+/* la barra: una riga sottile sotto il video, da toccare o trascinare.
+   L'area sensibile è più alta della riga, per prenderla col dito. */
 .g-vzoom-bar {
   --p: 0;
   position: fixed;
@@ -2169,7 +2196,7 @@ details.notion-toggle .notion-text {
   display: flex;
   align-items: center;
   opacity: 0;
-  cursor: zoom-out;
+  cursor: pointer;
   touch-action: none;
   transition: opacity 0.2s 0s;
   -webkit-tap-highlight-color: transparent;
@@ -2180,12 +2207,91 @@ details.notion-toggle .notion-text {
   transition-delay: 0.2s;
 }
 
+.g-vzoom-bar:focus-visible {
+  outline: none;
+}
+
+/* tasto dello schermo intero (solo video orizzontali): stesso tondo di
+   vetro scuro dell'icona ▶ (.g-gallery-play) */
+.g-vzoom-full {
+  position: fixed;
+  z-index: 1002;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(20, 22, 30, 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.2s 0s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.g-vzoom-full.g-vzoom-open {
+  opacity: 1;
+  transition-delay: 0s, 0s, 0.2s;
+}
+
+/* area sensibile più grande del tondo, per il dito */
+.g-vzoom-full::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.g-vzoom-full[hidden] {
+  display: none;
+}
+
+.g-vzoom-full svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.g-vzoom-full:active {
+  background: var(--g-yellow);
+  color: #111111;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .g-vzoom-full:hover {
+    background: var(--g-yellow);
+    color: #111111;
+  }
+}
+
+.g-vzoom-full:focus-visible {
+  outline: 2px solid var(--g-yellow);
+  outline-offset: 3px;
+}
+
 .g-vzoom-rail {
   position: relative;
   width: 100%;
   height: 3px;
   border-radius: 3px;
   background: rgba(255, 255, 255, 0.28);
+  transition: height 0.15s ease;
 }
 
 .g-vzoom-fill {
@@ -2196,10 +2302,51 @@ details.notion-toggle .notion-text {
   background: #ffffff;
 }
 
+.g-vzoom-knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.15s ease;
+}
+
+.g-vzoom-bar:hover .g-vzoom-rail,
+.g-vzoom-bar:focus-visible .g-vzoom-rail,
+.g-vzoom-dragging .g-vzoom-rail {
+  height: 6px;
+}
+
+.g-vzoom-bar:hover .g-vzoom-knob,
+.g-vzoom-bar:focus-visible .g-vzoom-knob,
+.g-vzoom-dragging .g-vzoom-knob {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* col dito il pallino si vede sempre: fa capire che si trascina */
+@media (pointer: coarse) {
+  .g-vzoom-knob {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.g-vzoom-dragging .g-vzoom-fill,
+.g-vzoom-bar:focus-visible .g-vzoom-fill {
+  background: var(--g-yellow);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .g-vzoom-overlay,
+  .g-vzoom-stage,
   .g-vzoom-video,
   .g-vzoom-bar,
+  .g-vzoom-full,
+  .g-vzoom-rail,
+  .g-vzoom-knob,
   .g-vzoom-spinner {
     transition: none;
   }

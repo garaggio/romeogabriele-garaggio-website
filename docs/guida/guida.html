@@ -271,12 +271,17 @@
       pre {
         break-after: auto;
       }
+      /* l'indice deve stare tutto nella prima pagina */
+      .cover {
+        padding-top: 4.5mm !important;
+        padding-bottom: 4.5mm !important;
+      }
     </style>
   </head>
   <body>
     <div class="cover">
       <div>Guida Notion<br />Sito Garaggio</div>
-      <p>Formattazioni e parametri · garaggio.art v8.4</p>
+      <p>Formattazioni e parametri · garaggio.art v8.5</p>
     </div>
     <div class="toc">
       <h3>Parte A · Scrivere in Notion</h3>
@@ -382,7 +387,7 @@
           <a href="#s28"><b>28</b>Foto singola</a>
         </li>
         <li>
-          <a href="#s29"><b>29</b>Video e audio</a>
+          <a href="#s29"><b>29</b>Video e audio, esportare per il web</a>
         </li>
         <li>
           <a href="#s30"><b>30</b>File da scaricare</a>
@@ -1145,14 +1150,85 @@
       </div>
     </section>
     <section class="cap">
-      <h2 id="s29"><span class="n">29</span>Video e audio</h2>
-      <p>Incolla il link → <b>Incorpora</b>.</p>
+      <h2 id="s29">
+        <span class="n">29</span>Video e audio, esportare per il web
+      </h2>
+      <p>
+        <b>Da un link:</b> incolla il link → <b>Incorpora</b>.<br />
+        <b>Un tuo file:</b> esportalo come qui sotto, poi trascinalo in Notion.
+      </p>
       <div class="es">
         <div class="lab">Sul sito</div>
         <figure style="width: 62%">
           <img src="img/guida/video.jpg" alt="Esempio sul sito" />
         </figure>
       </div>
+      <h3 style="break-before: page; page-break-before: always">Valori per il web</h3>
+      <table>
+        <tr>
+          <th>Voce</th>
+          <th>Valore</th>
+        </tr>
+        <tr>
+          <td>Formato e codec</td>
+          <td>MP4, H.264</td>
+        </tr>
+        <tr>
+          <td>Risoluzione</td>
+          <td>1920 × 1080 (verticale 1080 × 1920). 4K solo se serve</td>
+        </tr>
+        <tr>
+          <td>Fotogrammi</td>
+          <td>Come l’originale, costanti</td>
+        </tr>
+        <tr>
+          <td>Qualità</td>
+          <td>1080p: 8.000–10.000 Kb/s. 4K: 20.000 Kb/s</td>
+        </tr>
+        <tr>
+          <td>Audio</td>
+          <td>AAC, 160–192 Kb/s</td>
+        </tr>
+        <tr>
+          <td>Avvio rapido</td>
+          <td>Sempre attivo: Network Optimization o Web Optimized</td>
+        </tr>
+        <tr>
+          <td>Nome</td>
+          <td><span class="k">titolo_anno_descrizione.mp4</span></td>
+        </tr>
+      </table>
+      <h3>Da DaVinci Resolve</h3>
+      <ol>
+        <li>Pagina <b>Deliver</b> → Render Settings → <b>Video</b>.</li>
+        <li>Format <b>MP4</b>, Codec <b>H.264</b>.</li>
+        <li>Attiva <b>Network Optimization</b>.</li>
+        <li>
+          Quality → <b>Restrict to</b>: 10000 Kb/s per 1080p, 20000 per 4K.
+        </li>
+        <li>Scheda <b>Audio</b>: Codec <b>AAC</b>.</li>
+        <li><b>Add to Render Queue</b> → <b>Render All</b>.</li>
+      </ol>
+      <h3>Da HandBrake, per un video già esportato</h3>
+      <ol>
+        <li>Trascina il file nella finestra.</li>
+        <li>
+          Preset <b>General → Fast 1080p30</b>. Per il 4K:
+          <b>Fast 2160p60 4K</b>.
+        </li>
+        <li>Summary: Format <b>MP4</b>, attiva <b>Web Optimized</b>.</li>
+        <li>
+          Video: <b>H.264 (x264)</b>, Framerate <b>Same as source</b> e
+          <b>Constant</b>, qualità <b>RF 20–22</b> (più basso = più qualità e
+          più peso).
+        </li>
+        <li>Audio: <b>AAC</b>, 160 Kb/s.</li>
+        <li><b>Save As</b>: scrivi il nome giusto, poi <b>Start</b>.</li>
+      </ol>
+      <p>
+        <b>Sostituire un video già in Notion:</b> ••• sul video →
+        <b>Sostituisci</b>.
+      </p>
     </section>
     <section class="cap">
       <h2 id="s30"><span class="n">30</span>File da scaricare</h2>
